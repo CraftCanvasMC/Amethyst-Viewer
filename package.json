@@ -23,7 +23,8 @@
     "astro": "6.2.1",
     "svelte": "^5.55.5",
     "tailwindcss": "^4.2.4",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "xz-decompress": "^0.2.3"
   },
   "devDependencies": {
     "@bufbuild/buf": "^1.76.0",
