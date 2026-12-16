@@ -1,5 +1,3 @@
-import { XzReadableStream } from "xz-decompress";
-
 const XZ_MAGIC = [0xfd, 0x37, 0x7a, 0x58, 0x5a, 0x00];
 
 export class NotAReportError extends Error {
@@ -20,6 +18,7 @@ export async function decompressReport(file: Blob): Promise<Uint8Array> {
   if (!startsWith(head, XZ_MAGIC)) {
     throw new NotAReportError("This isnt an Amethyst report.");
   }
+  const { XzReadableStream } = await import("xz-decompress");
   const stream = new XzReadableStream(file.stream());
   return new Uint8Array(await new Response(stream).arrayBuffer());
 }
