@@ -3,6 +3,7 @@ import { fromBinary } from "@bufbuild/protobuf";
 import { Metadata_Mode, Metadata_StopReason, MetadataSchema, type FocusArea as RawFocusArea, type Settings as RawSettings } from "@/gen/metadata_pb";
 
 import { defineSection } from "../section";
+import { positive, text } from "./values";
 
 const DEFAULT_TICK_INTERVAL_NS = 50_000_000;
 
@@ -84,15 +85,6 @@ export const metadataSection = defineSection("metadata", (data): Metadata => {
         parts: raw.parts,
     };
 });
-
-function text(value: string): string | undefined {
-    return value === "" ? undefined : value;
-}
-
-function positive(value: bigint | number): number | undefined {
-    const n = Number(value);
-    return n > 0 ? n : undefined;
-}
 
 function mode(value: Metadata_Mode): ProfileMode {
     switch (value) {

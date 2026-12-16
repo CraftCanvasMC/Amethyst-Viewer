@@ -1,8 +1,12 @@
 import type { SectionParser } from "../section";
+import { configsSection } from "./configs";
 import { metadataSection } from "./metadata";
+import { systemSection } from "./system";
 
 export const sectionParsers = {
     metadata: metadataSection,
+    system: systemSection,
+    configs: configsSection,
 } satisfies Record<string, SectionParser<unknown>>;
 
 export type SectionId = keyof typeof sectionParsers;
