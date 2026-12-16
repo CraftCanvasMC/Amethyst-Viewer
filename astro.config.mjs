@@ -12,5 +12,8 @@ export default defineConfig({
         resolve: {
             noExternal: ["@lucide/svelte"],
         },
+        optimizeDeps: {
+            include: ["xz-decompress"],
+        },
     },
 });
