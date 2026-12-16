@@ -49,11 +49,14 @@
     <title>{name} · Amethyst Viewer</title>
 </svelte:head>
 
-<SiteHeader />
+<SiteHeader>
+    <span class="min-w-0 truncate font-mono text-text underline decoration-[0.5px] underline-offset-4">{name}</span>
+    {#snippet info()}
+        <ReportHeader metadata={report.sections.metadata} />
+    {/snippet}
+</SiteHeader>
 
 <main class="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
-    <ReportHeader metadata={report.sections.metadata} {name} />
-
     <!--
     {#each trees as tree, i (i)}
         <pre class="mb-8 font-mono text-xs">{tree}</pre>
