@@ -1,5 +1,6 @@
 <script lang="ts">
     import { loadReport, type ParsedReport } from "@/lib/report/report";
+    import Backdrop from "./layout/Backdrop.svelte";
     import SiteHeader from "./layout/SiteHeader.svelte";
 
     interface Props {
@@ -48,6 +49,7 @@
     }
 </script>
 
+<Backdrop />
 <SiteHeader />
 
 <main class="mx-auto flex max-w-2xl flex-col gap-6 p-8">
