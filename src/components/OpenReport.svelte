@@ -73,7 +73,7 @@
         <h1 class="text-5xl font-semibold tracking-tight sm:text-6xl">Open a profile</h1>
         <p class="max-w-2xl text-lg/8 text-muted">
             Grab a <code class="font-mono text-text">.report</code> file from
-            <code class="font-mono text-text">profiles/</code> in your server folder and drop it in to see whats lagging your server
+            <code class="font-mono text-text">profiles/</code> in your server folder and drop it in to see what's lagging your server
         </p>
     </section>
 
