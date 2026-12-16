@@ -1,14 +1,14 @@
 <script lang="ts">
-  import type { ParsedReport } from "@/lib/report/report";
+    import type { ParsedReport } from "@/lib/report/report";
 
-  import OpenReport from "./OpenReport.svelte";
-  import ReportViewer from "./ReportViewer.svelte";
+    import OpenReport from "./OpenReport.svelte";
+    import ReportViewer from "./ReportViewer.svelte";
 
-  let loaded = $state<{ name: string; report: ParsedReport } | null>(null);
+    let loaded = $state<{ name: string; report: ParsedReport } | null>(null);
 </script>
 
 {#if loaded}
-  <ReportViewer name={loaded.name} report={loaded.report} />
+    <ReportViewer name={loaded.name} report={loaded.report} />
 {:else}
-  <OpenReport onLoaded={(name, report) => (loaded = { name, report })} />
+    <OpenReport onLoaded={(name, report) => (loaded = { name, report })} />
 {/if}

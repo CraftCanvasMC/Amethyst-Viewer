@@ -1,13 +1,11 @@
 {
+  "printWidth": 10000,
+  "tabWidth": 4,
   "arrowParens": "always",
   "singleQuote": false,
   "semi": true,
   "trailingComma": "es5",
-  "plugins": [
-    "prettier-plugin-astro",
-    "prettier-plugin-svelte",
-    "prettier-plugin-organize-imports"
-  ],
+  "plugins": ["prettier-plugin-astro", "prettier-plugin-svelte", "prettier-plugin-organize-imports"],
   "organizeImportsSkipDestructiveCodeActions": true,
   "overrides": [
     {
@@ -20,6 +18,12 @@
       "files": "*.svelte",
       "options": {
         "parser": "svelte"
+      }
+    },
+    {
+      "files": ["*.json", "*.yaml", "*.yml", "*.md"],
+      "options": {
+        "tabWidth": 2
       }
     }
   ]
