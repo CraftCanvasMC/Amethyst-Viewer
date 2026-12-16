@@ -6,7 +6,7 @@ export const FORMAT_VERSION = 1;
 
 export class UnsupportedFormatError extends Error {
     constructor(readonly formatVersion: number) {
-        super(`This report uses format version ${formatVersion}, but the viewer only reads version ${FORMAT_VERSION}.`);
+        super(`This report is format version ${formatVersion}, the viewer only reads version ${FORMAT_VERSION} right now`);
         this.name = "UnsupportedFormatError";
     }
 }

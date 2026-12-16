@@ -26,7 +26,7 @@ export function parseReport(bytes: Uint8Array): ParsedReport {
         const parser = Object.hasOwn(parsers, id) ? parsers[id] : undefined;
         if (!parser) {
             unknown.set(id, data);
-            warnings.push(`Unknown section "${id}" (${data.length} bytes) was skipped.`);
+            warnings.push(`Skipped unknown section "${id}" (${data.length} bytes)`);
             continue;
         }
         try {

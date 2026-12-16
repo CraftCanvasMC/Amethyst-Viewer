@@ -1,6 +1,6 @@
 import { fromBinary } from "@bufbuild/protobuf";
 
-import { type FocusArea as RawFocusArea, Metadata_Mode, Metadata_StopReason, MetadataSchema, type Settings as RawSettings } from "@/gen/metadata_pb";
+import { Metadata_Mode, Metadata_StopReason, MetadataSchema, type FocusArea as RawFocusArea, type Settings as RawSettings } from "@/gen/metadata_pb";
 
 import { defineSection } from "../section";
 

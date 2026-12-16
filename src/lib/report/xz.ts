@@ -14,7 +14,7 @@ function startsWith(head: Uint8Array, magic: number[]): boolean {
 export async function decompressReport(file: Blob): Promise<Uint8Array> {
     const head = new Uint8Array(await file.slice(0, XZ_MAGIC.length).arrayBuffer());
     if (!startsWith(head, XZ_MAGIC)) {
-        throw new NotAReportError("This isnt an Amethyst report.");
+        throw new NotAReportError("This isnt an Amethyst report");
     }
     const { XzReadableStream } = await import("xz-decompress");
     const stream = new XzReadableStream(file.stream());
