@@ -1,5 +1,8 @@
 <script lang="ts">
     import { loadReport, type ParsedReport } from "@/lib/report/report";
+    import CircleExclamationPoint from "@lucide/svelte/icons/circle-exclamation-point";
+    import ShieldCheck from "@lucide/svelte/icons/shield-check";
+    import Upload from "@lucide/svelte/icons/upload";
     import Backdrop from "./layout/Backdrop.svelte";
     import SiteHeader from "./layout/SiteHeader.svelte";
 
@@ -47,7 +50,16 @@
         event.preventDefault();
         dragging = true;
     }
+
+    function onDragLeave(event: DragEvent) {
+        const label = event.currentTarget as HTMLElement;
+        if (!label.contains(event.relatedTarget as Node | null)) dragging = false;
+    }
 </script>
+
+<svelte:head>
+    <title>Amethyst Viewer</title>
+</svelte:head>
 
 <Backdrop />
 <SiteHeader />
@@ -65,17 +77,38 @@
         </p>
     </section>
 
-    <label class="flex min-h-48 cursor-pointer flex-col items-center justify-center gap-2 rounded border-2 border-dashed p-8 text-center" class:bg-gray-100={dragging} ondragleave={() => (dragging = false)} ondragover={onDragOver} ondrop={onDrop}>
-        <span>Drop a report here, or click to choose a file</span>
-        <input accept=".report" class="sr-only" onchange={onPick} type="file" />
-    </label>
+    <div class="flex flex-col gap-5 rounded-2xl border border-line bg-panel/80 p-5 backdrop-blur-sm sm:p-6">
+        <label aria-busy={view.kind === "loading"} class="relative flex min-h-100 flex-1 cursor-pointer flex-col items-center justify-center gap-4 rounded-xl border-[1.5px] border-dashed p-8 text-center transition-colors hover:bg-tint-strong has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-violet-light {dragging ? 'border-magenta bg-tint-strong' : 'border-violet bg-tint/70'}" class:pointer-events-none={view.kind === "loading"} ondragleave={onDragLeave} ondragover={onDragOver} ondrop={onDrop}>
+            {#if view.kind === "loading"}
+                <span aria-hidden="true" class="size-14 animate-spin rounded-full border-2 border-tint-line border-t-violet-light"></span>
+                <span class="text-xl font-semibold">Reading report…</span>
+                <span class="font-mono text-sm text-muted">{view.name}</span>
+            {:else}
+                <span class="flex size-16 items-center justify-center rounded-2xl border border-tint-line bg-ground/40">
+                    <Upload class="size-8 text-violet-light" strokeWidth={1.6} />
+                </span>
+                <span class="text-xl font-semibold">
+                    {dragging ? "Drop it to open" : "Drop a report in here"}
+                </span>
+                <span class="text-base text-muted">or</span>
+                <span class="inline-flex min-h-12 items-center rounded-lg bg-violet px-6 text-base font-semibold text-ground shadow-[0_8px_30px_-8px] shadow-violet/60">Choose a file</span>
+            {/if}
+            <input accept=".report" class="sr-only" disabled={view.kind === "loading"} onchange={onPick} type="file" />
+        </label>
 
-    {#if view.kind === "loading"}
-        <p>Loading {view.name}…</p>
-    {:else if view.kind === "error"}
-        <p role="alert" class="rounded border border-red-400 bg-red-50 p-3 text-red-800">
-            <b>{view.name}:</b>
-            {view.message}
+        {#if view.kind === "error"}
+            <div role="alert" class="flex items-start gap-2.5 rounded-xl border border-danger-line bg-danger-bg px-4 py-3.5 text-[15px] text-danger-text">
+                <CircleExclamationPoint class="mt-0.5 size-4.5 flex-none text-danger" />
+                <div>
+                    <b class="text-danger-strong">{view.message}</b><br />
+                    <span class="font-mono text-sm">{view.name}</span>
+                </div>
+            </div>
+        {/if}
+
+        <p class="flex items-center gap-2 text-muted">
+            <ShieldCheck class="size-4 flex-none text-violet-light" />
+            Everything stays in your browser, the report never gets uploaded anywhere
         </p>
-    {/if}
+    </div>
 </main>
