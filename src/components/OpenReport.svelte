@@ -52,11 +52,18 @@
 <Backdrop />
 <SiteHeader />
 
-<main class="mx-auto flex max-w-2xl flex-col gap-6 p-8">
-    <h1 class="text-2xl font-semibold">Open a profile</h1>
-    <p>
-        Load an Amethyst <code>report</code> file. It's read in this browser and never uploaded.
-    </p>
+<main class="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+    <section class="flex max-w-3xl flex-col gap-4">
+        <span class="inline-flex items-center gap-2 self-start rounded-full border border-tint-line bg-tint/60 px-3 py-1 text-xs font-medium tracking-[0.2em] text-violet-light uppercase">
+            <img alt="" class="h-4 w-auto" height="128" src="/crystal.png" width="51" />
+            Amethyst viewer
+        </span>
+        <h1 class="text-5xl font-semibold tracking-tight sm:text-6xl">Open a profile</h1>
+        <p class="max-w-2xl text-lg/8 text-muted">
+            Grab a <code class="font-mono text-text">.report</code> file from
+            <code class="font-mono text-text">profiles/</code> in your server folder and drop it in to see whats lagging your server
+        </p>
+    </section>
 
     <label class="flex min-h-48 cursor-pointer flex-col items-center justify-center gap-2 rounded border-2 border-dashed p-8 text-center" class:bg-gray-100={dragging} ondragleave={() => (dragging = false)} ondragover={onDragOver} ondrop={onDrop}>
         <span>Drop a report here, or click to choose a file</span>
