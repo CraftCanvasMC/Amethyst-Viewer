@@ -19,6 +19,7 @@
     --color-violet-light: #b794ff;
     --color-magenta: #ec7cff;
     --color-magenta-light: #f5b3ff;
+    --color-indigo: #6a7cff;
     --color-tint: #1c1430;
     --color-tint-strong: #26193f;
     --color-tint-line: #3b2a5c;
@@ -32,5 +33,11 @@
 
     body {
         @apply bg-ground font-sans text-sm/normal text-text antialiased;
+    }
+
+    :focus-visible {
+        border-radius: var(--radius-md);
+        outline: 2px solid var(--color-violet-light);
+        outline-offset: 2px;
     }
 }

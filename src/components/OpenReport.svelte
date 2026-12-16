@@ -1,5 +1,6 @@
 <script lang="ts">
     import { loadReport, type ParsedReport } from "@/lib/report/report";
+    import SiteHeader from "./layout/SiteHeader.svelte";
 
     interface Props {
         onLoaded: (name: string, report: ParsedReport) => void;
@@ -46,6 +47,8 @@
         dragging = true;
     }
 </script>
+
+<SiteHeader />
 
 <main class="mx-auto flex max-w-2xl flex-col gap-6 p-8">
     <h1 class="text-2xl font-semibold">Open a profile</h1>
