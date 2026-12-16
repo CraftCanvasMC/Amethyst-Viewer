@@ -22,7 +22,7 @@
     {/if}
     {#if source}
         <span class="inline-flex items-center gap-2">
-            <img alt="" class="block size-[calc(32px*115/120)] flex-none rounded-sm [image-rendering:pixelated]" height="32" src="https://mc-heads.net/avatar/{encodeURIComponent(player!)}/8{player === 'CONSOLE' ? '/nohelm' : ''}" width="32" />
+            <img alt="" class="block size-[calc(24px*115/120)] flex-none rounded-sm [image-rendering:pixelated]" height="24" src="https://mc-heads.net/avatar/{encodeURIComponent(player!)}/8{player === 'CONSOLE' ? '/nohelm' : ''}" width="24" />
             {source}
         </span>
     {/if}
