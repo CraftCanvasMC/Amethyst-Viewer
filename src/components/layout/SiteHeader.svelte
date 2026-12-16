@@ -24,7 +24,7 @@
 
 <svelte:window onkeydown={onKeydown} />
 
-<header class="sticky top-0 z-20 border-b border-line/80 bg-ground/70 backdrop-blur-md">
+<header class="sticky top-0 z-20 [zoom:calc(120/115)] border-b border-line/80 bg-ground/70 backdrop-blur-md">
     <div class="mx-auto flex h-16 max-w-7xl items-center gap-8 px-4 sm:px-6 lg:px-8">
         <a class="flex-none hover:opacity-90" href="/">
             <Wordmark />

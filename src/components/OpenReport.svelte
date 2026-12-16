@@ -97,7 +97,7 @@
         </label>
 
         {#if view.kind === "error"}
-            <div role="alert" class="flex items-start gap-2.5 rounded-xl border border-danger-line bg-danger-bg px-4 py-3.5 text-[15px] text-danger-text">
+            <div role="alert" class="flex items-start gap-2.5 rounded-xl border border-danger-line bg-danger-bg px-4 py-3.5 text-[0.9375rem] text-danger-text">
                 <CircleExclamationPoint class="mt-0.5 size-4.5 flex-none text-danger" />
                 <div>
                     <b class="text-danger-strong">{view.message}</b><br />
