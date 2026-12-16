@@ -1,11 +1,16 @@
 <script lang="ts">
   import { loadReport, type ParsedReport } from "@/lib/report/report";
 
+  interface Props {
+    onLoaded: (name: string, report: ParsedReport) => void;
+  }
+
+  let { onLoaded }: Props = $props();
+
   type View =
     | { kind: "idle" }
     | { kind: "loading"; name: string }
-    | { kind: "error"; name: string; message: string }
-    | { kind: "loaded"; name: string; report: ParsedReport };
+    | { kind: "error"; name: string; message: string };
 
   let view = $state<View>({ kind: "idle" });
   let dragging = $state(false);
@@ -14,7 +19,8 @@
     view = { kind: "loading", name: file.name };
     try {
       const report = await loadReport(file);
-      view = { kind: "loaded", name: file.name, report };
+      view = { kind: "idle" };
+      onLoaded(file.name, report);
     } catch (error) {
       view = {
         kind: "error",
@@ -47,8 +53,7 @@
 <main class="mx-auto flex max-w-2xl flex-col gap-6 p-8">
   <h1 class="text-2xl font-semibold">Open a profile</h1>
   <p>
-    Load an Amethyst <code>.report</code>. It is read in this browser and never
-    uploaded.
+    Load an Amethyst <code>report</code> fiile. It's read in this browser and never uploaded.
   </p>
 
   <label
@@ -72,7 +77,5 @@
       <b>{view.name}:</b>
       {view.message}
     </p>
-  {:else if view.kind === "loaded"}
-    <p>Loaded {view.name}.</p>
   {/if}
 </main>
