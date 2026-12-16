@@ -3,6 +3,9 @@
     import type { ParsedReport } from "@/lib/report/report";
     import SiteHeader from "./layout/SiteHeader.svelte";
     import ReportHeader from "./report/ReportHeader.svelte";
+    import { formatDuration } from "@/lib/format";
+    import Clock from "@lucide/svelte/icons/clock";
+    import FileIcon from "@lucide/svelte/icons/file";
 
     interface Props {
         name: string;
@@ -10,6 +13,8 @@
     }
 
     let { name, report }: Props = $props();
+
+    const durationMs = $derived((report.sections.metadata?.durationMicros ?? 0) / 1000);
 
     /*
     const dump = $derived(JSON.stringify(report, toPlain, 2).replace(/\[\s+(-?[\d.e+-]+(?:,\s+-?[\d.e+-]+)*)\s+\]/g, (_, list: string) => `[${list.replace(/,\s+/g, ", ")}]`));
@@ -50,13 +55,24 @@
 </svelte:head>
 
 <SiteHeader>
-    <span class="min-w-0 truncate font-mono text-text underline decoration-[0.5px] underline-offset-4">{name}</span>
+    <span aria-hidden="true" class="-mx-4 h-6 w-px flex-none bg-line-strong"></span>
+    <div class="flex h-9 min-w-0 items-center gap-3 rounded-lg border border-tint-line bg-tint px-3">
+        <FileIcon class="size-4 flex-none text-violet-light" />
+        <span class="-ml-1 min-w-0 truncate font-mono text-text underline decoration-[0.5px] underline-offset-4">{name}</span>
+        {#if durationMs > 0}
+            <span aria-hidden="true" class="h-4 w-px flex-none bg-tint-line"></span>
+            <span class="inline-flex flex-none items-center gap-2 whitespace-nowrap text-text">
+                <Clock class="size-4 text-violet-light" />
+                {formatDuration(durationMs)}
+            </span>
+        {/if}
+    </div>
     {#snippet info()}
         <ReportHeader metadata={report.sections.metadata} />
     {/snippet}
 </SiteHeader>
 
-<main class="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+<main class="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 pt-2 pb-6 sm:px-6 lg:px-8">
     <!--
     {#each trees as tree, i (i)}
         <pre class="mb-8 font-mono text-xs">{tree}</pre>
