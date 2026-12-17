@@ -18,3 +18,24 @@ export function formatDuration(ms: number): string {
     }
     return parts.join(" ");
 }
+
+export function formatBytes(bytes: number): string {
+    const units = ["B", "KB", "MB", "GB", "TB"];
+    let value = bytes;
+    let i = 0;
+    while (value >= 1024 && i < units.length - 1) {
+        value /= 1024;
+        i++;
+    }
+    return `${i === 0 ? value : value.toFixed(value < 10 ? 1 : 0)} ${units[i]}`;
+}
+
+export function formatNanos(ns: number): string {
+    if (ns >= 1_000_000) return `${+(ns / 1_000_000).toFixed(2)} ms`;
+    if (ns >= 1_000) return `${+(ns / 1_000).toFixed(2)} µs`;
+    return `${ns} ns`;
+}
+
+export function formatDateTime(ms: number): string {
+    return new Date(ms).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+}
