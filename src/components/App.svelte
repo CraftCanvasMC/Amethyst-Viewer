@@ -4,7 +4,7 @@
     import OpenReport from "./OpenReport.svelte";
     import ReportViewer from "./ReportViewer.svelte";
 
-    let loaded = $state<{ name: string; report: ParsedReport } | null>(null);
+    let loaded = $state.raw<{ name: string; report: ParsedReport } | null>(null);
 </script>
 
 {#if loaded}

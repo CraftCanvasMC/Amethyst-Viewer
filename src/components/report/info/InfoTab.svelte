@@ -231,7 +231,7 @@
                                 {:else if row.tone === "orange"}
                                     <dd class="rounded-md border border-orange/30 bg-orange/10 px-2 py-0.5 font-medium text-orange">{row.value}</dd>
                                 {:else}
-                                    <dd class="max-w-full wrap-break-word text-text {row.mono ? 'font-mono text-[0.8125rem]' : ''} {'font-console text-[0.9375rem]'} {row.label === 'Mode' ? 'font-medium tracking-wide' : ''}">
+                                    <dd class="max-w-full wrap-break-word text-text {row.mono ? 'font-mono text-[0.8125rem]' : ''} font-console text-[0.9375rem] {row.label === 'Mode' ? 'font-medium tracking-wide' : ''}">
                                         {row.value}
                                         {#if row.corners}
                                             <span class="font-mono text-[0.8125rem] text-violet-light">{@render corner(row.corners[0])}<span class="px-0.5 align-[-0.05em] text-[1.25em] font-bold text-text">/</span>{@render corner(row.corners[1])}</span>
