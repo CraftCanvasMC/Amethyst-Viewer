@@ -4,18 +4,21 @@
     import ReportHeader from "./report/ReportHeader.svelte";
     import ReportTabs from "./report/ReportTabs.svelte";
     import InfoTab from "./report/info/InfoTab.svelte";
+    import MemoryTab from "./report/memory/MemoryTab.svelte";
     import DebugDump from "./report/debug/DebugDump.svelte";
     import { tabs, type TabId } from "./report/tabs";
     import { formatDuration } from "@/lib/format";
     import Clock from "@lucide/svelte/icons/clock";
     import FileIcon from "@lucide/svelte/icons/file";
+    import X from "@lucide/svelte/icons/x";
 
     interface Props {
         name: string;
         report: ParsedReport;
+        onClose: () => void;
     }
 
-    let { name, report }: Props = $props();
+    let { name, report, onClose }: Props = $props();
 
     let active = $state<TabId>("info");
     const hasData = $derived(report.sections[tabs.find((tab) => tab.id === active)!.needs] !== undefined);
@@ -43,6 +46,11 @@
     {#snippet info()}
         <ReportHeader metadata={report.sections.metadata} />
     {/snippet}
+    {#snippet end()}
+        <button aria-label="Close the report" class="-ml-5 flex size-9 flex-none cursor-pointer items-center justify-center rounded-lg border border-tint-line bg-tint text-muted transition-colors hover:bg-tint-strong hover:text-text" onclick={onClose} title="Close" type="button">
+            <X class="size-4.5" />
+        </button>
+    {/snippet}
 </SiteHeader>
 
 <main class="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 pb-6 sm:px-6 lg:px-8">
@@ -51,6 +59,8 @@
         <p class="py-16 text-center text-muted">Nothing to display</p>
     {:else if active === "info"}
         <InfoTab {report} />
+    {:else if active === "memory"}
+        <MemoryTab {report} />
     {/if}
     {#if hasData}
         <DebugDump {report} tab={active} />

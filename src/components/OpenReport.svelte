@@ -7,7 +7,7 @@
     import SiteHeader from "./layout/SiteHeader.svelte";
 
     interface Props {
-        onLoaded: (name: string, report: ParsedReport) => void;
+        onLoaded: (file: File, report: ParsedReport) => void;
     }
 
     let { onLoaded }: Props = $props();
@@ -22,7 +22,7 @@
         try {
             const report = await loadReport(file);
             view = { kind: "idle" };
-            onLoaded(file.name, report);
+            onLoaded(file, report);
         } catch (error) {
             view = {
                 kind: "error",

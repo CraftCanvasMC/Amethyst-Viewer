@@ -11,9 +11,10 @@
     interface Props {
         children?: Snippet;
         info?: Snippet;
+        end?: Snippet;
     }
 
-    let { children, info }: Props = $props();
+    let { children, info, end }: Props = $props();
 
     let menuOpen = $state(false);
 
@@ -61,6 +62,7 @@
                 </button>
             {/if}
         </div>
+        {@render end?.()}
     </div>
 
     {#if menuOpen && !children}
