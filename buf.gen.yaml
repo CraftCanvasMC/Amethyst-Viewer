@@ -1,6 +1,8 @@
 version: v2
 inputs:
-  - directory: ../../IdeaProjects/Amethyst/proto
+  - git_repo: https://github.com/CraftCanvasMC/Amethyst.git
+    branch: main
+    subdir: proto
 plugins:
   - local: protoc-gen-es
     out: src/gen
