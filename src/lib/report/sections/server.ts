@@ -28,7 +28,6 @@ export interface ServerSamples {
     threadCount: Float64Array;
     daemonThreadCount: Float64Array;
     physicalFree: Float64Array;
-    loadAverage: Float64Array;
     gcCount: Float64Array;
     gcTimeMs: Float64Array;
     memoryPools: MemoryPoolSeries[];
@@ -59,7 +58,6 @@ export const serverSection = defineSection("server", (data): ServerSamples => {
         threadCount: column((row) => row.threadCount),
         daemonThreadCount: column((row) => row.daemonThreadCount),
         physicalFree: column((row) => row.physicalFree),
-        loadAverage: known((row) => row.loadAverage),
         gcCount: column((row) => row.gcCount),
         gcTimeMs: column((row) => row.gcTimeMs),
         memoryPools: raw.memoryPoolNames.map((name, i) => ({

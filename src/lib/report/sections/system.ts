@@ -1,27 +1,15 @@
 import { fromBinary } from "@bufbuild/protobuf";
 
-import { SystemInfoSchema, type SystemInfo_Cpu as RawCpu, type SystemInfo_Jvm as RawJvm, type SystemInfo_LogicalCpu as RawLogicalCpu, type SystemInfo_Memory as RawMemory, type SystemInfo_Os as RawOs } from "@/gen/system_pb";
+import { SystemInfoSchema, type SystemInfo_Cpu as RawCpu, type SystemInfo_Jvm as RawJvm, type SystemInfo_Memory as RawMemory, type SystemInfo_Os as RawOs } from "@/gen/system_pb";
 
 import { defineSection } from "../section";
 import { known, nonNegative, positive, text } from "./values";
 
-export interface LogicalCpu {
-    id: number;
-    core?: number;
-    socket?: number;
-    l1d?: number;
-    l1i?: number;
-    l2?: number;
-    l3?: number;
-}
-
 export interface Cpu {
     model?: string;
     logicalCores: number;
-    physicalCores?: number;
     arch?: string;
     maxFrequencyMhz?: number;
-    topology: LogicalCpu[];
 }
 
 export interface Memory {
@@ -37,7 +25,6 @@ export interface Os {
     arch?: string;
     distribution?: string;
     kernel?: string;
-    loadAverage?: number;
 }
 
 export interface Jvm {
@@ -84,22 +71,8 @@ function cpu(raw: RawCpu): Cpu {
     return {
         model: known(raw.model),
         logicalCores: raw.logicalCores,
-        physicalCores: positive(raw.physicalCores),
         arch: known(raw.arch),
         maxFrequencyMhz: positive(raw.maxFrequencyMhz),
-        topology: raw.topology.map(logicalCpu),
-    };
-}
-
-function logicalCpu(raw: RawLogicalCpu): LogicalCpu {
-    return {
-        id: raw.id,
-        core: nonNegative(raw.core),
-        socket: nonNegative(raw.socket),
-        l1d: nonNegative(raw.l1d),
-        l1i: nonNegative(raw.l1i),
-        l2: nonNegative(raw.l2),
-        l3: nonNegative(raw.l3),
     };
 }
 
@@ -119,7 +92,6 @@ function os(raw: RawOs): Os {
         arch: known(raw.arch),
         distribution: known(raw.distribution),
         kernel: known(raw.kernel),
-        loadAverage: nonNegative(raw.loadAverage),
     };
 }
 
