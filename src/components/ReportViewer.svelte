@@ -3,6 +3,8 @@
     import type { ParsedReport } from "@/lib/report/report";
     import SiteHeader from "./layout/SiteHeader.svelte";
     import ReportHeader from "./report/ReportHeader.svelte";
+    import ReportTabs from "./report/ReportTabs.svelte";
+    import { tabs, type TabId } from "./report/tabs";
     import { formatDuration } from "@/lib/format";
     import Clock from "@lucide/svelte/icons/clock";
     import FileIcon from "@lucide/svelte/icons/file";
@@ -13,6 +15,9 @@
     }
 
     let { name, report }: Props = $props();
+
+    let active = $state<TabId>("info");
+    const hasData = $derived(report.sections[tabs.find((tab) => tab.id === active)!.needs] !== undefined);
 
     const durationMs = $derived((report.sections.metadata?.durationMicros ?? 0) / 1000);
 
@@ -73,6 +78,10 @@
 </SiteHeader>
 
 <main class="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 pt-2 pb-6 sm:px-6 lg:px-8">
+    <ReportTabs {active} onSelect={(id) => (active = id)} {tabs} />
+    {#if !hasData}
+        <p class="py-16 text-center text-muted">Nothing to display</p>
+    {/if}
     <!--
     {#each trees as tree, i (i)}
         <pre class="mb-8 font-mono text-xs">{tree}</pre>
