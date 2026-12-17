@@ -10,6 +10,7 @@
         "@bufbuild/protobuf": "^2.17.0",
         "@fontsource-variable/geist": "^5.3.1",
         "@fontsource-variable/geist-mono": "^5.3.1",
+        "@fontsource/ubuntu-mono": "^5.3.1",
         "@lucide/svelte": "^1.93.0",
         "@tailwindcss/vite": "^4.2.4",
         "astro": "6.2.1",
@@ -190,6 +191,8 @@
     "@fontsource-variable/geist": ["@fontsource-variable/geist@5.3.1", "", {}, "sha512-s87HOQJ5W0CjbcUleorSPFCZHs/P8i/a3Pl/OWU6U0LAKJAY01HuwVe2JRshu0agZCQnuf8SYDZDp0RuBWN38w=="],
 
     "@fontsource-variable/geist-mono": ["@fontsource-variable/geist-mono@5.3.1", "", {}, "sha512-v56FPkAweNYp/9XlfU2pTs+8nDAKDuP8VGyXty/95BDJjEuGftAY7sWQ58C7iQF2MXM4rL2zGlpzPDIEGJWebw=="],
+
+    "@fontsource/ubuntu-mono": ["@fontsource/ubuntu-mono@5.3.1", "", {}, "sha512-iIKEl2UWcwwZFyOsACG+hSjk2h8ixskhNui/S881ZzIuVVPAlzZ9fXwLR3PtwsKwZgEt3vc4Tj+WCcbpBNz6Mw=="],
 
     "@humanfs/core": ["@humanfs/core@0.19.2", "", { "dependencies": { "@humanfs/types": "^0.15.0" } }, "sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA=="],
 
