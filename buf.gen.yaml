@@ -1,6 +1,6 @@
 version: v2
 inputs:
-  - directory: ../Amethyst/proto
+  - directory: ../../IdeaProjects/Amethyst/proto
 plugins:
   - local: protoc-gen-es
     out: src/gen
