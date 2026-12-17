@@ -4,6 +4,7 @@
     import SiteHeader from "./layout/SiteHeader.svelte";
     import ReportHeader from "./report/ReportHeader.svelte";
     import ReportTabs from "./report/ReportTabs.svelte";
+    import InfoTab from "./report/info/InfoTab.svelte";
     import { tabs, type TabId } from "./report/tabs";
     import { formatDuration } from "@/lib/format";
     import Clock from "@lucide/svelte/icons/clock";
@@ -77,10 +78,12 @@
     {/snippet}
 </SiteHeader>
 
-<main class="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 pt-2 pb-6 sm:px-6 lg:px-8">
+<main class="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 pb-6 sm:px-6 lg:px-8">
     <ReportTabs {active} onSelect={(id) => (active = id)} {tabs} />
     {#if !hasData}
         <p class="py-16 text-center text-muted">Nothing to display</p>
+    {:else if active === "info"}
+        <InfoTab {report} />
     {/if}
     <!--
     {#each trees as tree, i (i)}
