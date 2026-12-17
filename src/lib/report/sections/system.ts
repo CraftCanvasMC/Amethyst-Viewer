@@ -43,7 +43,6 @@ export interface Jvm {
 }
 
 export interface Disk {
-    path: string;
     total: number;
     usable: number;
 }
@@ -63,7 +62,7 @@ export const systemSection = defineSection("system", (data): SystemInfo => {
         memory: raw.memory && memory(raw.memory),
         os: raw.os && os(raw.os),
         jvm: raw.jvm && jvm(raw.jvm),
-        disks: raw.disks.map((disk) => ({ path: disk.path, total: Number(disk.total), usable: Number(disk.usable) })),
+        disks: raw.disks.map((disk) => ({ total: Number(disk.total), usable: Number(disk.usable) })),
     };
 });
 

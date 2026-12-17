@@ -126,7 +126,7 @@
                         </div>
                     {/if}
 
-                    {#each system.disks as disk (disk.path)}
+                    {#each system.disks as disk, i (i)}
                         <div class="grid grid-cols-[2.25rem_minmax(0,1fr)] items-start gap-x-4">
                             <span class="flex size-9 items-center justify-center rounded-lg border border-orange/30 bg-orange/10"><HardDrive class="size-4.5 text-orange" /></span>
                             <div class="flex min-w-0 flex-col gap-2">
@@ -137,7 +137,6 @@
                                 <div class="h-2 overflow-hidden rounded-full bg-line">
                                     <div class="h-full rounded-full bg-orange/70" style:width={share(disk.total - disk.usable, disk.total)}></div>
                                 </div>
-                                <p class="truncate font-mono text-[0.8125rem] text-faint">{disk.path}</p>
                             </div>
                         </div>
                     {/each}
