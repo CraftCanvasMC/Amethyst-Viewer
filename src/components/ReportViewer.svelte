@@ -6,6 +6,7 @@
     import ReportTabs from "./report/ReportTabs.svelte";
     import InfoTab from "./report/info/InfoTab.svelte";
     import MemoryTab from "./report/memory/MemoryTab.svelte";
+    import ConfigsTab from "./report/configs/ConfigsTab.svelte";
     import DebugDump from "./report/debug/DebugDump.svelte";
     import { tabs, type TabId } from "./report/tabs";
     import { formatDuration } from "@/lib/format";
@@ -23,6 +24,8 @@
 
     let active = $state<TabId>("info");
     let range = $state<TimeRange>();
+    let configFile = $state<string>();
+    let configQuery = $state("");
     const hasData = $derived(report.sections[tabs.find((tab) => tab.id === active)!.needs] !== undefined);
 
     const durationMs = $derived((report.sections.metadata?.durationMicros ?? 0) / 1000);
@@ -63,6 +66,8 @@
         <InfoTab {report} />
     {:else if active === "memory"}
         <MemoryTab bind:range {report} />
+    {:else if active === "configs"}
+        <ConfigsTab bind:picked={configFile} bind:query={configQuery} {report} />
     {/if}
     {#if hasData}
         <DebugDump {report} tab={active} />
