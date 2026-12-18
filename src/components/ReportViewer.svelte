@@ -1,4 +1,5 @@
 <script lang="ts">
+    import type { TimeRange } from "@/lib/analysis/time-range";
     import type { ParsedReport } from "@/lib/report/report";
     import SiteHeader from "./layout/SiteHeader.svelte";
     import ReportHeader from "./report/ReportHeader.svelte";
@@ -21,6 +22,7 @@
     let { name, report, onClose }: Props = $props();
 
     let active = $state<TabId>("info");
+    let range = $state<TimeRange>();
     const hasData = $derived(report.sections[tabs.find((tab) => tab.id === active)!.needs] !== undefined);
 
     const durationMs = $derived((report.sections.metadata?.durationMicros ?? 0) / 1000);
@@ -30,7 +32,7 @@
     <title>{name} · Amethyst Viewer</title>
 </svelte:head>
 
-<SiteHeader>
+<SiteHeader onHome={onClose}>
     <span aria-hidden="true" class="-mx-4 h-6 w-px flex-none bg-line-strong"></span>
     <div class="flex h-9 min-w-0 items-center gap-3 rounded-lg border border-tint-line bg-tint px-3">
         <FileIcon class="size-4 flex-none text-violet-light" />
@@ -60,7 +62,7 @@
     {:else if active === "info"}
         <InfoTab {report} />
     {:else if active === "memory"}
-        <MemoryTab {report} />
+        <MemoryTab bind:range {report} />
     {/if}
     {#if hasData}
         <DebugDump {report} tab={active} />

@@ -11,7 +11,7 @@ const tabSections: Record<TabId, SectionId[]> = {
     "call-tree": ["samples"],
     timeline: ["timeline"],
     regions: ["timeline"],
-    memory: ["gc"],
+    memory: ["server", "gc"],
     network: ["network"],
     plugins: ["samples"],
     threads: ["samples"],

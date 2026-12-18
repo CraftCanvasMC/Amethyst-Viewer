@@ -36,6 +36,16 @@ export function formatNanos(ns: number): string {
     return `${ns} ns`;
 }
 
+export function formatClock(micros: number, precise = false): string {
+    const ms = Math.max(0, Math.floor(micros / 1000));
+    const seconds = Math.floor(ms / 1000);
+    const hours = Math.floor(seconds / 3600);
+    const mm = String(Math.floor((seconds % 3600) / 60)).padStart(2, "0");
+    const ss = String(seconds % 60).padStart(2, "0");
+    const clock = hours ? `${hours}:${mm}:${ss}` : `${mm}:${ss}`;
+    return precise ? `${clock}.${String(ms % 1000).padStart(3, "0")}` : clock;
+}
+
 export function formatDateTime(ms: number): string {
     return new Date(ms).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 }

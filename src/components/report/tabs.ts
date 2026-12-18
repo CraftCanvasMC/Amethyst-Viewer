@@ -14,7 +14,7 @@ export const tabs = [
     { id: "call-tree", label: "Call tree", icon: ListTree, needs: "samples" },
     { id: "timeline", label: "Timeline", icon: ChartLine, needs: "timeline" },
     { id: "regions", label: "Regions", icon: MapPin, needs: "timeline" },
-    { id: "memory", label: "Memory", icon: MemoryStick, needs: "gc" },
+    { id: "memory", label: "Memory", icon: MemoryStick, needs: "server" },
     { id: "network", label: "Network", icon: Network, needs: "network" },
     { id: "plugins", label: "Plugins", icon: Puzzle, needs: "samples" },
     { id: "threads", label: "Threads", icon: Cpu, needs: "samples" },
