@@ -12,6 +12,7 @@ export interface CallTreeQuery {
     handle?: number;
     phase?: number;
     gameThreadsOnly?: boolean;
+    source?: number;
 }
 
 export interface CallTree {
@@ -32,6 +33,7 @@ export const ROOT = 0;
 export function buildCallTree(samples: Samples, query: CallTreeQuery): CallTree {
     const set = samples[query.kind];
     const { nodes } = samples;
+    const owners = query.source === undefined ? undefined : owningFrames(samples);
     const weight = new Float64Array(nodes.count);
     let total = 0;
     let count = 0;
@@ -39,7 +41,7 @@ export function buildCallTree(samples: Samples, query: CallTreeQuery): CallTree 
     for (let i = 0; i < set.count; i++) {
         if (!selected(samples, set, query, i)) continue;
         const leaf = set.stack[i];
-        if (leaf === NO_INDEX) continue;
+        if (leaf === NO_INDEX || (owners && samples.frames.source[owners[leaf]] !== query.source)) continue;
         weight[leaf] += set.value[i];
         total += set.value[i];
         count++;
@@ -59,6 +61,10 @@ export function buildCallTree(samples: Samples, query: CallTreeQuery): CallTree 
         const frame = nodes.frame[n];
         const parent = nodes.parent[n] === NO_INDEX ? ROOT : mapped[nodes.parent[n]];
         if (parent === NO_INDEX) continue;
+        if (owners && parent === ROOT && samples.frames.source[frame] !== query.source) {
+            mapped[n] = ROOT;
+            continue;
+        }
         const node = builder.child(parent, frame, frame === NO_INDEX ? -1 : keys[frame]);
         mapped[n] = node;
         builder.totals[node] += subtree[n];
@@ -66,6 +72,16 @@ export function buildCallTree(samples: Samples, query: CallTreeQuery): CallTree 
     }
 
     return builder.finish(query.kind, count);
+}
+
+export function owningFrames({ nodes, frames, sources }: Samples): Int32Array {
+    const owners = new Int32Array(nodes.count);
+    for (let n = 0; n < nodes.count; n++) {
+        const caller = nodes.parent[n] === NO_INDEX ? NO_INDEX : owners[nodes.parent[n]];
+        const kind = sources[frames.source[nodes.frame[n]]]?.kind;
+        owners[n] = kind === "plugin" || kind === "mod" || (kind === "library" && caller === NO_INDEX) ? nodes.frame[n] : caller;
+    }
+    return owners;
 }
 
 function selected(samples: Samples, set: SampleSet, query: CallTreeQuery, i: number): boolean {

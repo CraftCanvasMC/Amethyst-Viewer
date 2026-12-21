@@ -37,7 +37,7 @@
                     <p class="flex justify-between gap-x-4">
                         <span class="flex min-w-0 font-mono text-[0.8125rem]" title={entry.name}>
                             <span class="truncate text-faint">{name.pkg}</span>
-                            <span class="flex-none text-text">{name.simple}</span>
+                            <span class="max-w-full flex-none truncate text-text">{name.simple}</span>
                         </span>
                         <span class="flex-none text-muted">{percent(entry.value / shares.total)} · {format(entry.value)}</span>
                     </p>

@@ -10,9 +10,11 @@
     interface Props {
         samples: Samples;
         range?: TimeRange;
+        kind: SampleKind;
+        onOpen: (source: number) => void;
     }
 
-    let { samples, range = $bindable() }: Props = $props();
+    let { samples, range = $bindable(), kind = $bindable(), onOpen }: Props = $props();
 
     const kinds: { id: SampleKind; label: string; of: string }[] = [
         { id: "wall", label: "Wall", of: "wall time" },
@@ -21,8 +23,9 @@
         { id: "lock", label: "Locks", of: "time blocked on locks" },
     ];
 
-    let view = $state(kinds[0]);
     let picked = $state<number>();
+
+    const view = $derived(kinds.find(({ id }) => id === kind)!);
 
     const shares = $derived(sourceShares(samples, samples[view.id], range));
     const plugins = $derived(
@@ -56,8 +59,8 @@
         <h2 class="pl-1 text-2xl font-semibold tracking-tight">Plugins</h2>
         {#if plugins.length}
             <div aria-label="Samples to show" class="flex rounded-lg border border-line bg-card p-0.5 text-[0.8125rem]" role="group">
-                {#each kinds.filter((kind) => samples[kind.id].enabled) as kind (kind.id)}
-                    <button aria-pressed={kind.id === view.id} class="cursor-pointer rounded-md px-3 py-1 transition-colors {kind.id === view.id ? 'bg-tint-strong text-text' : 'text-muted hover:text-text'}" onclick={() => (view = kind)} type="button">{kind.label}</button>
+                {#each kinds.filter(({ id }) => samples[id].enabled) as { id, label } (id)}
+                    <button aria-pressed={id === kind} class="cursor-pointer rounded-md px-3 py-1 transition-colors {id === kind ? 'bg-tint-strong text-text' : 'text-muted hover:text-text'}" onclick={() => (kind = id)} type="button">{label}</button>
                 {/each}
             </div>
         {/if}
@@ -96,8 +99,8 @@
             </section>
 
             <div class="flex min-w-0 flex-col gap-6">
-                {#if selected.description || selected.authors.length}
-                    <section aria-label="About {selected.name}" class="rounded-2xl border border-line bg-panel/70 p-6">
+                <section aria-label="About {selected.name}" class="flex items-start justify-between gap-4 rounded-2xl border border-line bg-panel/70 p-6">
+                    <div class="min-w-0">
                         <h3 class="text-text">{selected.name} <span class="text-faint">{selected.version}</span></h3>
                         {#if selected.description}
                             <p class="mt-1 text-muted">{selected.description}</p>
@@ -105,8 +108,11 @@
                         {#if selected.authors.length}
                             <p class="mt-1 text-[0.8125rem] text-faint">by {selected.authors.join(", ")}</p>
                         {/if}
-                    </section>
-                {/if}
+                    </div>
+                    {#if selected.value}
+                        <button class="flex-none cursor-pointer rounded-lg border border-tint-line bg-tint px-3 py-1.5 text-[0.8125rem] text-text transition-colors hover:bg-tint-strong" onclick={() => onOpen(selected.index)} type="button">Open call tree</button>
+                    {/if}
+                </section>
                 <ClassShareList bar="bg-magenta" empty="Nothing from {selected.name} was sampled" {format} shares={methods} title="Hottest methods in {selected.name}" />
             </div>
         </div>

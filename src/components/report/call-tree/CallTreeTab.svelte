@@ -15,9 +15,11 @@
         samples: Samples;
         range?: TimeRange;
         region?: number;
+        plugin?: number;
+        kind: SampleKind;
     }
 
-    let { report, samples, range = $bindable(), region = $bindable() }: Props = $props();
+    let { report, samples, range = $bindable(), region = $bindable(), plugin = $bindable(), kind = $bindable() }: Props = $props();
 
     const kinds: { id: SampleKind; label: string }[] = [
         { id: "wall", label: "Wall" },
@@ -27,7 +29,6 @@
     ];
     const limit = 1000;
 
-    let kind = $state<SampleKind>("wall");
     let everyThread = $state(false);
     let query = $state("");
 
@@ -35,7 +36,14 @@
     const timeline = $derived(report.sections.timeline);
     const regions = $derived(timeline ? regionStats(timeline, (metadata?.tickIntervalNs ?? 50_000_000) / 1000) : []);
 
-    const tree = $derived(buildCallTree(samples, { kind, handle: region, fromMicros: range?.from, toMicros: range?.to, gameThreadsOnly: !everyThread }));
+    const plugins = $derived(
+        samples.sources
+            .map(({ name, kind }, index) => ({ name, kind, index }))
+            .filter((source) => source.kind !== "internals")
+            .sort((a, b) => a.name.localeCompare(b.name))
+    );
+
+    const tree = $derived(buildCallTree(samples, { kind, handle: region, fromMicros: range?.from, toMicros: range?.to, gameThreadsOnly: !everyThread && plugin === undefined, source: plugin }));
     const needle = $derived(query.trim().toLowerCase());
     const found = $derived(needle.length > 1 ? findCalls(samples, tree, needle) : undefined);
     let open = $derived(found?.open ?? new Set(hotPath(tree, ROOT)));
@@ -54,14 +62,19 @@
         return share >= SMALLEST_SHARE ? `${(share * 100).toFixed(1)}%` : "";
     }
 
+    function owner(node: number) {
+        const source = samples.sources[samples.frames.source[tree.frame[node]]];
+        return source?.kind === "internals" ? undefined : source?.name;
+    }
+
     function name(node: number) {
         const { frames, strings } = samples;
         const frame = tree.frame[node];
-        const owner = strings[frames.className[frame]] ?? "";
+        const type = strings[frames.className[frame]] ?? "";
         const method = strings[frames.methodName[frame]] ?? "unknown";
-        const nested = owner.indexOf("$");
-        const dot = owner.includes(".so") ? -1 : owner.lastIndexOf(".", nested < 0 ? owner.length : nested);
-        return { pkg: owner.slice(0, dot + 1), method: owner ? `${owner.slice(dot + 1)}.${method}` : method };
+        const nested = type.indexOf("$");
+        const dot = type.includes(".so") ? -1 : type.lastIndexOf(".", nested < 0 ? type.length : nested);
+        return { pkg: type.slice(0, dot + 1), method: type ? `${type.slice(dot + 1)}.${method}` : method, plugin: owner(node) === owner(tree.parent[node]) ? undefined : owner(node) };
     }
 </script>
 
@@ -91,7 +104,15 @@
                     {/each}
                 </select>
             {/if}
-            {#if metadata?.settings.sampling?.everything && region === undefined && kind !== "wall"}
+            {#if plugins.length}
+                <select aria-label="Plugin" bind:value={plugin} class="h-9 cursor-pointer rounded-lg border border-line bg-card px-3 text-text">
+                    <option value={undefined}>Everything</option>
+                    {#each plugins as { name, index } (index)}
+                        <option value={index}>{name}</option>
+                    {/each}
+                </select>
+            {/if}
+            {#if metadata?.settings.sampling?.everything && region === undefined && plugin === undefined && kind !== "wall"}
                 <label class="flex cursor-pointer items-center gap-2"><input bind:checked={everyThread} class="accent-violet" type="checkbox" />Include other threads</label>
             {/if}
         </div>
@@ -113,7 +134,7 @@
                 </p>
                 <ul class="min-w-max pt-1">
                     {#each rows.slice(0, limit) as { node, depth, leaf } (node)}
-                        {@const { pkg, method } = name(node)}
+                        {@const { pkg, method, plugin } = name(node)}
                         <li>
                             <button aria-expanded={leaf ? undefined : open.has(node)} class="flex w-full items-center gap-3 rounded-md px-2 py-1 text-left hover:bg-card {leaf ? '' : 'cursor-pointer'}" onclick={() => !leaf && toggle(node)} title="{pkg}{method}&#10;{format(tree.totals[node])} total, {format(tree.selfs[node])} self" type="button">
                                 <span class="w-12 text-right text-violet-light">{percent(tree.totals[node])}</span>
@@ -121,6 +142,9 @@
                                 <span class="flex items-center" style:padding-left="{depth * 0.875}rem">
                                     <ChevronRight class="mr-1 size-3.5 text-faint transition-transform {leaf ? 'invisible' : open.has(node) ? 'rotate-90' : ''}" />
                                     <span class="text-faint">{pkg}</span><span class={found?.matches.has(node) ? "rounded-xs bg-violet/40" : ""}>{method}</span>
+                                    {#if plugin}
+                                        <span class="ml-2 rounded-xs bg-orange/15 px-1.5 font-sans text-xs text-orange">{plugin}</span>
+                                    {/if}
                                 </span>
                             </button>
                         </li>

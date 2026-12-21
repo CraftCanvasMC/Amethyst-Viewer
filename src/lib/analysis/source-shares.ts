@@ -1,5 +1,5 @@
 import { NO_INDEX, type Samples, type SampleSet } from "@/lib/report/sections/samples";
-import { frameLabel } from "./call-tree";
+import { frameLabel, owningFrames } from "./call-tree";
 import type { ClassShares } from "./class-shares";
 import { inRange, type TimeRange } from "./time-range";
 
@@ -33,14 +33,4 @@ export function sourceMethods(samples: Samples, shares: SourceShares, source: nu
         byName.set(name, (byName.get(name) ?? 0) + value);
     });
     return { total: shares.sources[source], classes: [...byName].map(([name, value]) => ({ name, value })).sort((a, b) => b.value - a.value) };
-}
-
-function owningFrames({ nodes, frames, sources }: Samples): Int32Array {
-    const owners = new Int32Array(nodes.count);
-    for (let n = 0; n < nodes.count; n++) {
-        const caller = nodes.parent[n] === NO_INDEX ? NO_INDEX : owners[nodes.parent[n]];
-        const kind = sources[frames.source[nodes.frame[n]]]?.kind;
-        owners[n] = kind === "plugin" || kind === "mod" || (kind === "library" && caller === NO_INDEX) ? nodes.frame[n] : caller;
-    }
-    return owners;
 }

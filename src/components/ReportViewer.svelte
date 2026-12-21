@@ -1,4 +1,5 @@
 <script lang="ts">
+    import type { SampleKind } from "@/lib/analysis/call-tree";
     import type { TimeRange } from "@/lib/analysis/time-range";
     import type { ParsedReport } from "@/lib/report/report";
     import SiteHeader from "./layout/SiteHeader.svelte";
@@ -31,11 +32,19 @@
     let active = $state<TabId>("info");
     let range = $state<TimeRange>();
     let region = $state<number>();
+    let plugin = $state<number>();
+    let kind = $state<SampleKind>("wall");
     let configFile = $state<string>();
     let configQuery = $state("");
     const hasData = $derived(report.sections[tabs.find((tab) => tab.id === active)!.needs] !== undefined);
 
     const durationMs = $derived((report.sections.metadata?.durationMicros ?? 0) / 1000);
+
+    function openPlugin(source: number) {
+        plugin = source;
+        region = undefined;
+        active = "call-tree";
+    }
 </script>
 
 <svelte:head>
@@ -72,7 +81,7 @@
     {:else if active === "info"}
         <InfoTab {report} />
     {:else if active === "call-tree" && report.sections.samples}
-        <CallTreeTab bind:range bind:region {report} samples={report.sections.samples} />
+        <CallTreeTab bind:kind bind:plugin bind:range bind:region {report} samples={report.sections.samples} />
     {:else if active === "timeline" && report.sections.timeline}
         <TimelineTab bind:range bind:region {report} timeline={report.sections.timeline} />
     {:else if active === "regions" && report.sections.timeline}
@@ -82,7 +91,7 @@
     {:else if active === "network" && report.sections.network}
         <NetworkTab bind:range network={report.sections.network} {report} />
     {:else if active === "plugins" && report.sections.samples}
-        <PluginsTab bind:range samples={report.sections.samples} />
+        <PluginsTab bind:kind bind:range onOpen={openPlugin} samples={report.sections.samples} />
     {:else if active === "threads" && report.sections.samples}
         <ThreadsTab bind:range {report} samples={report.sections.samples} />
     {:else if active === "configs"}
