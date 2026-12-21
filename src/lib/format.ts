@@ -31,6 +31,7 @@ export function formatBytes(bytes: number): string {
 }
 
 export function formatNanos(ns: number): string {
+    if (ns >= 1_000_000_000) return `${(ns / 1_000_000_000).toFixed(1)} s`;
     if (ns >= 1_000_000) return `${+(ns / 1_000_000).toFixed(2)} ms`;
     if (ns >= 1_000) return `${+(ns / 1_000).toFixed(2)} µs`;
     return `${ns} ns`;

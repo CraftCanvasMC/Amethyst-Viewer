@@ -24,7 +24,7 @@ export const Phase = {
     tasks: SampleSet_Phase.TASKS,
 } as const;
 
-export type SourceKind = "internals" | "plugin" | "library" | "unknown";
+export type SourceKind = "internals" | "plugin" | "library" | "mod" | "unknown";
 
 export interface Frames {
     count: number;
@@ -207,6 +207,8 @@ function sourceKind(value: Source_Kind): SourceKind {
             return "plugin";
         case Source_Kind.LIBRARY:
             return "library";
+        case Source_Kind.MOD:
+            return "mod";
         default:
             return "unknown";
     }

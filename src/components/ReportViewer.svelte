@@ -5,7 +5,13 @@
     import ReportHeader from "./report/ReportHeader.svelte";
     import ReportTabs from "./report/ReportTabs.svelte";
     import InfoTab from "./report/info/InfoTab.svelte";
+    import CallTreeTab from "./report/call-tree/CallTreeTab.svelte";
+    import TimelineTab from "./report/timeline/TimelineTab.svelte";
+    import RegionsTab from "./report/regions/RegionsTab.svelte";
     import MemoryTab from "./report/memory/MemoryTab.svelte";
+    import NetworkTab from "./report/network/NetworkTab.svelte";
+    import PluginsTab from "./report/plugins/PluginsTab.svelte";
+    import ThreadsTab from "./report/threads/ThreadsTab.svelte";
     import ConfigsTab from "./report/configs/ConfigsTab.svelte";
     import DebugDump from "./report/debug/DebugDump.svelte";
     import { tabs, type TabId } from "./report/tabs";
@@ -24,6 +30,7 @@
 
     let active = $state<TabId>("info");
     let range = $state<TimeRange>();
+    let region = $state<number>();
     let configFile = $state<string>();
     let configQuery = $state("");
     const hasData = $derived(report.sections[tabs.find((tab) => tab.id === active)!.needs] !== undefined);
@@ -64,8 +71,20 @@
         <p class="py-16 text-center text-muted">Nothing to display</p>
     {:else if active === "info"}
         <InfoTab {report} />
+    {:else if active === "call-tree" && report.sections.samples}
+        <CallTreeTab bind:range bind:region {report} samples={report.sections.samples} />
+    {:else if active === "timeline" && report.sections.timeline}
+        <TimelineTab bind:range bind:region {report} timeline={report.sections.timeline} />
+    {:else if active === "regions" && report.sections.timeline}
+        <RegionsTab bind:range {report} timeline={report.sections.timeline} />
     {:else if active === "memory"}
         <MemoryTab bind:range {report} />
+    {:else if active === "network" && report.sections.network}
+        <NetworkTab bind:range network={report.sections.network} {report} />
+    {:else if active === "plugins" && report.sections.samples}
+        <PluginsTab bind:range samples={report.sections.samples} />
+    {:else if active === "threads" && report.sections.samples}
+        <ThreadsTab bind:range {report} samples={report.sections.samples} />
     {:else if active === "configs"}
         <ConfigsTab bind:picked={configFile} bind:query={configQuery} {report} />
     {/if}

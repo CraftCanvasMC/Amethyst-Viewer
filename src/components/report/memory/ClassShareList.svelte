@@ -13,7 +13,7 @@
 
     function split(name: string) {
         const nested = name.indexOf("$");
-        const dot = name.lastIndexOf(".", nested < 0 ? name.length : nested);
+        const dot = Math.max(name.lastIndexOf(".", nested < 0 ? name.length : nested), name.indexOf(":"));
         return { pkg: name.slice(0, dot + 1), simple: name.slice(dot + 1) };
     }
 
