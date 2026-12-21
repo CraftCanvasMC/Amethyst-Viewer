@@ -33,7 +33,7 @@ export const ROOT = 0;
 export function buildCallTree(samples: Samples, query: CallTreeQuery): CallTree {
     const set = samples[query.kind];
     const { nodes } = samples;
-    const owners = query.source === undefined ? undefined : owningFrames(samples);
+    const owners = query.source === undefined ? undefined : owningFrames(samples, query.source);
     const weight = new Float64Array(nodes.count);
     let total = 0;
     let count = 0;
@@ -74,12 +74,11 @@ export function buildCallTree(samples: Samples, query: CallTreeQuery): CallTree 
     return builder.finish(query.kind, count);
 }
 
-export function owningFrames({ nodes, frames, sources }: Samples): Int32Array {
+function owningFrames({ nodes, frames }: Samples, source: number): Int32Array {
     const owners = new Int32Array(nodes.count);
     for (let n = 0; n < nodes.count; n++) {
         const caller = nodes.parent[n] === NO_INDEX ? NO_INDEX : owners[nodes.parent[n]];
-        const kind = sources[frames.source[nodes.frame[n]]]?.kind;
-        owners[n] = kind === "plugin" || kind === "mod" || (kind === "library" && caller === NO_INDEX) ? nodes.frame[n] : caller;
+        owners[n] = caller === NO_INDEX && frames.source[nodes.frame[n]] === source ? nodes.frame[n] : caller;
     }
     return owners;
 }

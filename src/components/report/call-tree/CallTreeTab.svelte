@@ -1,6 +1,7 @@
 <script lang="ts">
     import { buildCallTree, ROOT, type SampleKind } from "@/lib/analysis/call-tree";
     import { regionLabel, regionStats } from "@/lib/analysis/regions";
+    import { isModded } from "@/lib/analysis/source-shares";
     import type { TimeRange } from "@/lib/analysis/time-range";
     import { findCalls, hotPath, SMALLEST_SHARE, treeRows } from "@/lib/analysis/tree-rows";
     import { formatBytes, formatNanos } from "@/lib/format";
@@ -105,7 +106,7 @@
                 </select>
             {/if}
             {#if plugins.length}
-                <select aria-label="Plugin" bind:value={plugin} class="h-9 cursor-pointer rounded-lg border border-line bg-card px-3 text-text">
+                <select aria-label={isModded(samples) ? "Mod" : "Plugin"} bind:value={plugin} class="h-9 cursor-pointer rounded-lg border border-line bg-card px-3 text-text">
                     <option value={undefined}>Everything</option>
                     {#each plugins as { name, index } (index)}
                         <option value={index}>{name}</option>

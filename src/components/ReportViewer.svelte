@@ -1,5 +1,6 @@
 <script lang="ts">
     import type { SampleKind } from "@/lib/analysis/call-tree";
+    import { isModded } from "@/lib/analysis/source-shares";
     import type { TimeRange } from "@/lib/analysis/time-range";
     import type { ParsedReport } from "@/lib/report/report";
     import SiteHeader from "./layout/SiteHeader.svelte";
@@ -38,6 +39,7 @@
     let configQuery = $state("");
     const hasData = $derived(report.sections[tabs.find((tab) => tab.id === active)!.needs] !== undefined);
 
+    const modded = $derived(report.sections.samples !== undefined && isModded(report.sections.samples));
     const durationMs = $derived((report.sections.metadata?.durationMicros ?? 0) / 1000);
 
     function openPlugin(source: number) {
@@ -75,7 +77,7 @@
 </SiteHeader>
 
 <main class="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 pb-6 sm:px-6 lg:px-8">
-    <ReportTabs {active} onSelect={(id) => (active = id)} {tabs} />
+    <ReportTabs {active} {modded} onSelect={(id) => (active = id)} {tabs} />
     {#if !hasData}
         <p class="py-16 text-center text-muted">Nothing to display</p>
     {:else if active === "info"}

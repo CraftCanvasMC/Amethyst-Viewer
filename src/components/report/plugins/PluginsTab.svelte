@@ -1,6 +1,6 @@
 <script lang="ts">
     import type { SampleKind } from "@/lib/analysis/call-tree";
-    import { sourceMethods, sourceShares } from "@/lib/analysis/source-shares";
+    import { isModded, sourceMethods, sourceShares } from "@/lib/analysis/source-shares";
     import type { TimeRange } from "@/lib/analysis/time-range";
     import { formatBytes, formatNanos } from "@/lib/format";
     import type { Samples } from "@/lib/report/sections/samples";
@@ -25,6 +25,7 @@
 
     let picked = $state<number>();
 
+    const word = $derived(isModded(samples) ? "mod" : "plugin");
     const view = $derived(kinds.find(({ id }) => id === kind)!);
 
     const shares = $derived(sourceShares(samples, samples[view.id], range));
@@ -36,11 +37,11 @@
     );
     const selected = $derived(plugins.find((plugin) => plugin.index === picked) ?? plugins[0]);
     const methods = $derived(selected && sourceMethods(samples, shares, selected.index));
-    const spent = $derived(plugins.reduce((total, plugin) => total + plugin.value, 0));
+    const spent = $derived(shares.spent);
 
     const stats = $derived([
-        { value: String(plugins.filter((plugin) => plugin.kind !== "library").length), label: "plugins" },
-        { value: percent(spent), label: `of the ${view.of} is from plugins` },
+        { value: String(plugins.filter((plugin) => plugin.kind !== "library").length), label: `${word}s` },
+        { value: percent(spent), label: `of the ${view.of} goes through ${word}s` },
         { value: format(spent), label: `of ${format(shares.total)} sampled` },
     ]);
 
@@ -56,7 +57,7 @@
 
 <div class="flex flex-col gap-8">
     <div class="-mb-4 flex flex-wrap items-center justify-between gap-x-5 gap-y-3">
-        <h2 class="pl-1 text-2xl font-semibold tracking-tight">Plugins</h2>
+        <h2 class="pl-1 text-2xl font-semibold tracking-tight capitalize">{word}s</h2>
         {#if plugins.length}
             <div aria-label="Samples to show" class="flex rounded-lg border border-line bg-card p-0.5 text-[0.8125rem]" role="group">
                 {#each kinds.filter(({ id }) => samples[id].enabled) as { id, label } (id)}
@@ -79,8 +80,8 @@
         <RangeNote bind:range text="Everything here only counts" />
 
         <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
-            <section aria-label="Plugins" class="rounded-2xl border border-line bg-panel/70 p-6">
-                <h3 class="mb-4 text-[0.8125rem] text-muted">Each plugin, with the server code it called</h3>
+            <section aria-label="{word}s" class="rounded-2xl border border-line bg-panel/70 p-6">
+                <h3 class="mb-4 text-[0.8125rem] text-muted">Each {word}, with everything it called</h3>
                 <ul class="-mx-3 flex max-h-160 flex-col gap-1 overflow-y-auto">
                     {#each plugins as plugin (plugin.index)}
                         <li>
@@ -117,6 +118,6 @@
             </div>
         </div>
     {:else}
-        <p class="rounded-2xl border border-line bg-panel/70 p-6 text-muted">This report doesn't list any plugins</p>
+        <p class="rounded-2xl border border-line bg-panel/70 p-6 text-muted">This report doesn't list any {word}s</p>
     {/if}
 </div>
