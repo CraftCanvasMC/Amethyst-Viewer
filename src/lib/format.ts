@@ -27,14 +27,14 @@ export function formatBytes(bytes: number): string {
         value /= 1024;
         i++;
     }
-    return `${i === 0 ? value : value.toFixed(value < 10 ? 1 : 0)} ${units[i]}`;
+    return `${i === 0 ? +value.toFixed(value < 10 ? 1 : 0) : value.toFixed(value < 10 ? 1 : 0)} ${units[i]}`;
 }
 
 export function formatNanos(ns: number): string {
     if (ns >= 1_000_000_000) return `${(ns / 1_000_000_000).toFixed(1)} s`;
     if (ns >= 1_000_000) return `${+(ns / 1_000_000).toFixed(2)} ms`;
     if (ns >= 1_000) return `${+(ns / 1_000).toFixed(2)} µs`;
-    return `${ns} ns`;
+    return `${+ns.toFixed(ns < 10 ? 2 : ns < 100 ? 1 : 0)} ns`;
 }
 
 export function formatClock(micros: number, precise = false): string {
