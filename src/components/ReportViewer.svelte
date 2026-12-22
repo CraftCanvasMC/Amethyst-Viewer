@@ -8,7 +8,6 @@
     import ReportTabs from "./report/ReportTabs.svelte";
     import InfoTab from "./report/info/InfoTab.svelte";
     import CallTreeTab from "./report/call-tree/CallTreeTab.svelte";
-    import TimelineTab from "./report/timeline/TimelineTab.svelte";
     import RegionsTab from "./report/regions/RegionsTab.svelte";
     import MemoryTab from "./report/memory/MemoryTab.svelte";
     import NetworkTab from "./report/network/NetworkTab.svelte";
@@ -85,8 +84,6 @@
         <InfoTab {report} />
     {:else if active === "call-tree" && report.sections.samples}
         <CallTreeTab bind:kind bind:plugin bind:range bind:region {report} samples={report.sections.samples} />
-    {:else if active === "timeline" && report.sections.timeline}
-        <TimelineTab bind:range bind:region {report} timeline={report.sections.timeline} />
     {:else if active === "regions" && report.sections.timeline}
         <RegionsTab bind:range {report} timeline={report.sections.timeline} />
     {:else if active === "memory"}

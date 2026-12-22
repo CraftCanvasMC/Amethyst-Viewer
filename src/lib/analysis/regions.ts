@@ -46,3 +46,27 @@ export function regionStats({ handles, metrics }: Timeline, tickMicros: number, 
         })
         .sort((a, b) => b.average - a.average);
 }
+
+export function combinedStats(timeline: Timeline, tickMicros: number, handles: number[], range?: TimeRange): RegionStats | undefined {
+    const parts = regionStats(timeline, tickMicros, range).filter((stats) => handles.includes(stats.handle));
+    if (!parts.length) return undefined;
+    const times: number[] = [];
+    let alive = 0;
+    for (const handle of handles) {
+        const entry = timeline.handlesById.get(handle);
+        if (!entry) continue;
+        for (let i = 0; i < entry.ticks.count; i++) if (inRange(range, entry.ticks.startMicros[i])) times.push(entry.ticks.durationMicros[i]);
+        if (parts.some((part) => part.handle === handle)) alive += Math.min(entry.lastSeenMicros, range?.to ?? Infinity) - Math.max(entry.firstSeenMicros, range?.from ?? 0);
+    }
+    times.sort((a, b) => a - b);
+    return {
+        handle: parts[0].handle,
+        world: parts[0].world,
+        tps: Math.min(1_000_000 / tickMicros, times.length / (alive / 1_000_000)),
+        average: times.reduce((total, micros) => total + micros, 0) / times.length,
+        p95: times[Math.floor(times.length * 0.95)],
+        longest: times[times.length - 1],
+        slow: times.filter((micros) => micros > tickMicros).length,
+        peaks: timeline.metrics.names.map((_, m) => Math.max(...parts.map((part) => part.peaks[m]))),
+    };
+}

@@ -14,6 +14,8 @@
     import X from "@lucide/svelte/icons/x";
     import Select from "../../ui/Select.svelte";
     import RangeNote from "../RangeNote.svelte";
+    import TimelineCharts from "../TimelineCharts.svelte";
+    import { timelinePoints } from "@/lib/analysis/timeline-points";
     import FlameGraph from "./FlameGraph.svelte";
 
     interface Props {
@@ -21,12 +23,13 @@
         samples: Samples;
         range?: TimeRange;
         region?: number;
+        regions?: number[];
         plugin?: number;
         kind: SampleKind;
         embedded?: boolean;
     }
 
-    let { report, samples, range = $bindable(), region = $bindable(), plugin = $bindable(), kind = $bindable(), embedded = false }: Props = $props();
+    let { report, samples, range = $bindable(), region = $bindable(), regions, plugin = $bindable(), kind = $bindable(), embedded = false }: Props = $props();
 
     const kinds: { id: SampleKind; label: string }[] = [
         { id: "wall", label: "Wall" },
@@ -44,6 +47,9 @@
 
     const metadata = $derived(report.sections.metadata);
     const timeline = $derived(report.sections.timeline);
+    const durationMicros = $derived(metadata?.durationMicros ?? 0);
+    const tickMicros = $derived((metadata?.tickIntervalNs ?? 50_000_000) / 1000);
+    const points = $derived(timeline && !embedded && durationMicros > 0 ? timelinePoints(timeline, { from: 0, to: durationMicros }, Math.max(1_000_000, durationMicros / 300), region) : []);
     const hasGlobal = $derived(timeline?.handles.some((handle) => handle.id === GLOBAL_HANDLE) ?? false);
 
     const plugins = $derived(
@@ -53,7 +59,7 @@
             .sort((a, b) => a.name.localeCompare(b.name))
     );
 
-    const tree = $derived(buildCallTree(samples, { kind, handle: region, fromMicros: range?.from, toMicros: range?.to, gameThreadsOnly: !everyThread && plugin === undefined, source: plugin, hideNative }));
+    const tree = $derived(buildCallTree(samples, { kind, handle: region, handles: regions, fromMicros: range?.from, toMicros: range?.to, gameThreadsOnly: !everyThread && plugin === undefined, source: plugin, hideNative }));
     const needle = $derived(query.trim().toLowerCase());
     const found = $derived(needle.length > 1 ? findCalls(samples, tree, needle) : undefined);
     let open = $derived(found?.open ?? new Set(hotPath(tree, ROOT)));
@@ -62,12 +68,10 @@
     const ticks = $derived.by(() => {
         const from = range?.from ?? -Infinity;
         const to = range?.to ?? Infinity;
-        const handle = region === undefined ? undefined : timeline?.handlesById.get(region);
-        if (handle) {
-            let count = 0;
-            for (let i = 0; i < handle.ticks.count; i++) if (handle.ticks.startMicros[i] >= from && handle.ticks.startMicros[i] < to) count++;
-            if (count > 0) return count;
-        }
+        const handles = (region !== undefined ? [region] : (regions ?? [])).flatMap((id) => timeline?.handlesById.get(id) ?? []);
+        let count = 0;
+        for (const handle of handles) for (let i = 0; i < handle.ticks.count; i++) if (handle.ticks.startMicros[i] >= from && handle.ticks.startMicros[i] < to) count++;
+        if (count > 0) return count;
         const micros = range ? range.to - range.from : (metadata?.durationMicros ?? 0);
         return Math.max(1, Math.round(micros / ((metadata?.tickIntervalNs ?? 50_000_000) / 1000)));
     });
@@ -260,4 +264,13 @@
             <p class="text-muted">Nothing was sampled here</p>
         {/if}
     </section>
+
+    {#if points.length}
+        <section aria-label="Timeline" class="rounded-2xl border border-line bg-panel/70 p-6">
+            <p class="mb-2 flex flex-wrap justify-between gap-x-4 text-[0.8125rem] text-muted">
+                <span>Drag across the charts to pick a time range</span>
+            </p>
+            <TimelineCharts {durationMicros} onRange={(picked) => (range = picked)} {points} {range} {tickMicros} />
+        </section>
+    {/if}
 </div>

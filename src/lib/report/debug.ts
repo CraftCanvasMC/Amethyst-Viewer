@@ -9,7 +9,6 @@ const LIMIT = 200;
 const tabSections: Record<TabId, SectionId[]> = {
     info: ["metadata", "system", "server"],
     "call-tree": ["samples"],
-    timeline: ["timeline"],
     regions: ["timeline"],
     memory: ["server", "gc"],
     network: ["network"],

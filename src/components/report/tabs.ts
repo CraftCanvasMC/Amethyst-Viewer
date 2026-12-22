@@ -1,5 +1,4 @@
 import type { SectionId } from "@/lib/report/sections";
-import ChartLine from "@lucide/svelte/icons/chart-line";
 import Cpu from "@lucide/svelte/icons/cpu";
 import FileCog from "@lucide/svelte/icons/file-cog";
 import Info from "@lucide/svelte/icons/info";
@@ -12,7 +11,6 @@ import Puzzle from "@lucide/svelte/icons/puzzle";
 export const tabs = [
     { id: "info", label: "Info", icon: Info, needs: "metadata" },
     { id: "call-tree", label: "Call tree", icon: ListTree, needs: "samples" },
-    { id: "timeline", label: "Timeline", icon: ChartLine, needs: "timeline" },
     { id: "regions", label: "Regions", icon: MapPin, needs: "timeline" },
     { id: "memory", label: "Memory", icon: MemoryStick, needs: "server" },
     { id: "network", label: "Network", icon: Network, needs: "network" },
