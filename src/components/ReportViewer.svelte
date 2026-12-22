@@ -37,6 +37,7 @@
     let kind = $state<SampleKind>("wall");
     let configFile = $state<string>();
     let configQuery = $state("");
+    const showDebug = false;
     const hasData = $derived(report.sections[tabs.find((tab) => tab.id === active)!.needs] !== undefined);
 
     const modded = $derived(report.sections.samples !== undefined && isModded(report.sections.samples));
@@ -99,7 +100,7 @@
     {:else if active === "configs"}
         <ConfigsTab bind:picked={configFile} bind:query={configQuery} {report} />
     {/if}
-    {#if hasData}
+    {#if showDebug && hasData}
         <DebugDump {report} tab={active} />
     {/if}
 </main>
