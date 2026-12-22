@@ -120,6 +120,12 @@
         return { before: matched.reduce((total, pool) => total + pool.before, 0), after: matched.reduce((total, pool) => total + pool.after, 0) };
     }
 
+    function usedAtGc(event: GcEvent) {
+        const gc = aroundGc(event);
+        if (gc) return gc.before;
+        return points.reduce((nearest, point) => (Math.abs(point.time - event.startMicros) < Math.abs(nearest.time - event.startMicros) ? point : nearest)).used;
+    }
+
     function middle(cluster: number[]) {
         return (x(events[cluster[0]].startMicros) + x(events[cluster[cluster.length - 1]].startMicros)) / 2;
     }
@@ -225,17 +231,17 @@
                 <line class="stroke-mint" x1={x(band.to)} x2={x(band.to)} y1={8} y2={height} />
             {/if}
 
+            {#each events as event, i (i)}
+                {@const lit = hoveredGc?.includes(i) || i === selectedGc}
+                <line class="stroke-sky" opacity={inRange(range, event.startMicros) ? (lit ? 1 : 0.6) : 0.15} stroke-width={lit ? 3 : 2} x1={x(event.startMicros)} x2={x(event.startMicros)} y1={y(usedAtGc(event))} y2={height} />
+            {/each}
+
             <path class="fill-violet/10" d={usedArea} />
             <path class="stroke-violet" d={usedLine} fill="none" stroke-linejoin="round" stroke-width="2" />
             <path class="stroke-muted" d={committedLine} fill="none" stroke-dasharray="6 4" stroke-width="1.5" />
             {#if shownMax !== undefined}
                 <line class="stroke-magenta" stroke-dasharray="2 4" stroke-width="1.5" x1={left} x2={width - right} y1={y(shownMax)} y2={y(shownMax)} />
             {/if}
-
-            {#each events as event, i (i)}
-                {@const lit = hoveredGc?.includes(i) || i === selectedGc}
-                <line class="stroke-sky" opacity={inRange(range, event.startMicros) ? (lit ? 1 : 0.6) : 0.15} stroke-width={lit ? 3 : 2} x1={x(event.startMicros)} x2={x(event.startMicros)} y1={8} y2={height} />
-            {/each}
 
             {#if hover}
                 <line class="stroke-muted" x1={x(hover.time)} x2={x(hover.time)} y1={8} y2={height} />
