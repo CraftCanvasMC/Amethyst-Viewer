@@ -11,6 +11,7 @@ export interface CallTreeQuery {
     toMicros?: number;
     handle?: number;
     handles?: number[];
+    threads?: number[];
     phase?: number;
     gameThreadsOnly?: boolean;
     source?: number;
@@ -113,6 +114,7 @@ function selected(samples: Samples, set: SampleSet, query: CallTreeQuery, i: num
     if (query.toMicros !== undefined && set.timeMicros[i] >= query.toMicros) return false;
     if (query.handle !== undefined && set.handle[i] !== query.handle) return false;
     if (query.handles && !query.handles.includes(set.handle[i])) return false;
+    if (query.threads && !query.threads.includes(set.thread[i])) return false;
     if (query.phase !== undefined && set.phase[i] !== query.phase) return false;
     if (query.gameThreadsOnly ?? true) {
         const thread = samples.threads[set.thread[i]];

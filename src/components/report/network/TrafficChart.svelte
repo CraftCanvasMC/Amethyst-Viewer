@@ -13,24 +13,36 @@
 
     let { points, durationMicros, range, onRange }: Props = $props();
 
-    const views = ["sent", "received", "connections"] as const;
+    const lines = [
+        { key: "sent", label: "Sent", swatch: "bg-violet", series: { value: (point: TrafficPoint) => point.sent, stroke: "stroke-violet", dot: "fill-violet", fill: "fill-violet/10" } },
+        { key: "received", label: "Received", swatch: "bg-sky", series: { value: (point: TrafficPoint) => point.received, stroke: "stroke-sky", dot: "fill-sky" } },
+        { key: "connections", label: "Connections", swatch: "bg-amber", series: { value: (point: TrafficPoint) => point.connections, stroke: "stroke-amber", dot: "fill-amber", right: true } },
+    ];
 
-    let view = $state<(typeof views)[number]>("sent");
+    let hidden = $state<string[]>([]);
+
+    const shown = $derived(lines.filter((line) => !hidden.includes(line.key)));
+
+    function toggle(key: string) {
+        if (hidden.includes(key)) hidden = hidden.filter((other) => other !== key);
+        else if (shown.length > 1) hidden = [...hidden, key];
+    }
 </script>
 
 <div class="mb-4 flex flex-wrap items-center justify-between gap-x-5 gap-y-3 text-[0.8125rem]">
     <span class="text-faint">Drag across the chart to pick a time range</span>
-    <div aria-label="Traffic to show" class="flex rounded-lg border border-line bg-card p-0.5" role="group">
-        {#each views as label (label)}
-            <button aria-pressed={label === view} class="cursor-pointer rounded-md px-3 py-1 capitalize transition-colors {label === view ? 'bg-tint-strong text-text' : 'text-muted hover:text-text'}" onclick={() => (view = label)} type="button">{label}</button>
+    <div aria-label="Lines to show" class="flex rounded-lg border border-line bg-card p-0.5" role="group">
+        {#each lines as line (line.key)}
+            {@const on = !hidden.includes(line.key)}
+            <button aria-pressed={on} class="flex cursor-pointer items-center gap-2 rounded-md px-3 py-1 transition-colors {on ? 'bg-tint-strong text-text' : 'text-faint hover:text-muted'}" onclick={() => toggle(line.key)} type="button"><span class="size-2.5 rounded-[3px] {line.swatch} {on ? '' : 'opacity-30'}"></span>{line.label}</button>
         {/each}
     </div>
 </div>
 
-<TimeChart {durationMicros} format={(value) => (view === "connections" ? String(value) : `${formatBytes(value)}/s`)} label={view} {onRange} {points} {range} value={(point) => point[view]}>
+<TimeChart {durationMicros} format={(value) => `${formatBytes(value)}/s`} label="Network traffic" {onRange} {points} {range} series={shown.map((line) => line.series)}>
     {#snippet tooltip(point)}
-        <p class="font-semibold text-text">{formatBytes(point.sent)}/s sent</p>
-        <p class="text-muted">{formatBytes(point.received)}/s received</p>
-        <p class="text-muted">{point.connections} connected</p>
+        <p class="text-text"><span class="text-violet-light">{formatBytes(point.sent)}/s</span> sent</p>
+        <p class="text-text"><span class="text-sky">{formatBytes(point.received)}/s</span> received</p>
+        <p class="text-text"><span class="text-amber">{point.connections}</span> connected</p>
     {/snippet}
 </TimeChart>

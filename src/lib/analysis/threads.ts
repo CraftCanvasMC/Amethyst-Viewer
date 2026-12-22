@@ -2,6 +2,7 @@ import { Phase, type Samples, type SampleSet } from "@/lib/report/sections/sampl
 import { inRange, type TimeRange } from "./time-range";
 
 export interface ThreadUse {
+    index: number;
     name: string;
     game: boolean;
     cpu: number;
@@ -20,7 +21,7 @@ export interface ThreadPool {
 }
 
 export function threadUse(samples: Samples, range?: TimeRange): ThreadUse[] {
-    const threads = samples.threads.map(({ name, game }): ThreadUse => ({ name, game, cpu: 0, ticks: 0, tasks: 0, allocated: 0, blocked: 0 }));
+    const threads = samples.threads.map(({ name, game }, index): ThreadUse => ({ index, name, game, cpu: 0, ticks: 0, tasks: 0, allocated: 0, blocked: 0 }));
     const each = (set: SampleSet, add: (thread: ThreadUse, value: number, phase: number) => void) => {
         for (let i = 0; i < set.count; i++) {
             const thread = threads[set.thread[i]];

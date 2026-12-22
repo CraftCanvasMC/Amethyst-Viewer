@@ -24,12 +24,13 @@
         range?: TimeRange;
         region?: number;
         regions?: number[];
+        threads?: number[];
         plugin?: number;
         kind: SampleKind;
         embedded?: boolean;
     }
 
-    let { report, samples, range = $bindable(), region = $bindable(), regions, plugin = $bindable(), kind = $bindable(), embedded = false }: Props = $props();
+    let { report, samples, range = $bindable(), region = $bindable(), regions, threads, plugin = $bindable(), kind = $bindable(), embedded = false }: Props = $props();
 
     const kinds: { id: SampleKind; label: string }[] = [
         { id: "wall", label: "Wall" },
@@ -40,7 +41,22 @@
     const limit = 1000;
 
     let everyThread = $state(false);
-    let hideNative = $state(true);
+
+    const available = $derived(
+        kinds.filter(({ id }) => {
+            const set = samples[id];
+            if (!set.enabled) return false;
+            if (!threads) return true;
+            for (let i = 0; i < set.count; i++) if (threads.includes(set.thread[i])) return true;
+            return false;
+        })
+    );
+
+    $effect(() => {
+        if (available.length && !available.some(({ id }) => id === kind)) kind = available[0].id;
+    });
+    let nativeChoice = $state<boolean>();
+    const hideNative = $derived(nativeChoice ?? !threads);
     let query = $state("");
     let view = $state<"tree" | "flame">("tree");
     let perTick = $state(false);
@@ -59,7 +75,7 @@
             .sort((a, b) => a.name.localeCompare(b.name))
     );
 
-    const tree = $derived(buildCallTree(samples, { kind, handle: region, handles: regions, fromMicros: range?.from, toMicros: range?.to, gameThreadsOnly: !everyThread && plugin === undefined, source: plugin, hideNative }));
+    const tree = $derived(buildCallTree(samples, { kind, handle: region, handles: regions, fromMicros: range?.from, toMicros: range?.to, gameThreadsOnly: threads ? false : !everyThread && plugin === undefined, threads, source: plugin, hideNative }));
     const needle = $derived(query.trim().toLowerCase());
     const found = $derived(needle.length > 1 ? findCalls(samples, tree, needle) : undefined);
     let open = $derived(found?.open ?? new Set(hotPath(tree, ROOT)));
@@ -165,7 +181,7 @@
                 {/each}
             </div>
             <div aria-label="Samples to show" class="flex rounded-lg border border-line bg-card p-0.5 text-[0.8125rem]" role="group">
-                {#each kinds.filter(({ id }) => samples[id].enabled) as { id, label } (id)}
+                {#each available as { id, label } (id)}
                     <button aria-pressed={id === kind} class="cursor-pointer rounded-md px-3 py-1 transition-colors {id === kind ? 'bg-tint-strong text-text' : 'text-muted hover:text-text'}" onclick={() => (kind = id)} type="button">{label}</button>
                 {/each}
             </div>
@@ -195,13 +211,15 @@
             {#if plugins.length}
                 <Select bind:value={plugin} class="min-w-44" label={isModded(samples) ? "Mod" : "Plugin"} options={[{ value: undefined, label: isModded(samples) ? "Every mod" : "Every plugin" }, ...plugins.map(({ name, index }) => ({ value: index as number | undefined, label: name }))]} />
             {/if}
-            <button aria-pressed={hideNative} class="h-9 cursor-pointer rounded-lg border px-3 transition-colors {hideNative ? 'border-tint-line bg-tint-strong text-text' : 'border-line bg-card text-muted hover:text-text'}" onclick={() => (hideNative = !hideNative)} title="Native, C++ and kernel frames (libc, JVM stubs) are folded into the Java method that called them" type="button">
+            <button aria-pressed={hideNative} class="h-9 cursor-pointer rounded-lg border px-3 transition-colors {hideNative ? 'border-tint-line bg-tint-strong text-text' : 'border-line bg-card text-muted hover:text-text'}" onclick={() => (nativeChoice = !hideNative)} title="Native, C++ and kernel frames (libc, JVM stubs) are folded into the Java method that called them" type="button">
                 {hideNative ? "Native frames hidden" : "Hide native frames"}
             </button>
-            <button aria-pressed={perTick} class="h-9 cursor-pointer rounded-lg border px-3 transition-colors {perTick ? 'border-tint-line bg-tint-strong text-text' : 'border-line bg-card text-muted hover:text-text'}" onclick={() => (perTick = !perTick)} title="Show each call's cost per tick over {ticks.toLocaleString()} ticks, instead of its share of the total" type="button">
-                {kind === "allocation" ? "Bytes per tick" : "ms per tick"}
-            </button>
-            {#if metadata?.settings.sampling?.everything && region === undefined && plugin === undefined && kind !== "wall"}
+            {#if !threads}
+                <button aria-pressed={perTick} class="h-9 cursor-pointer rounded-lg border px-3 transition-colors {perTick ? 'border-tint-line bg-tint-strong text-text' : 'border-line bg-card text-muted hover:text-text'}" onclick={() => (perTick = !perTick)} title="Show each call's cost per tick over {ticks.toLocaleString()} ticks, instead of its share of the total" type="button">
+                    {kind === "allocation" ? "Bytes per tick" : "ms per tick"}
+                </button>
+            {/if}
+            {#if !threads && metadata?.settings.sampling?.everything && region === undefined && plugin === undefined && kind !== "wall"}
                 <label class="flex cursor-pointer items-center gap-2"><input bind:checked={everyThread} class="accent-violet" type="checkbox" />Include other threads</label>
             {/if}
         </div>
@@ -211,7 +229,9 @@
                 {#if found}
                     <span>{found.matches.size.toLocaleString()} {found.matches.size === 1 ? "match" : "matches"}, {percent(found.value) || "0%"} of {format(tree.total)}</span>
                 {:else}
-                    <span>{format(tree.total)} from {tree.samples.toLocaleString()} samples, {format(tree.total / ticks)} per tick over {ticks.toLocaleString()} ticks</span>
+                    <span
+                        >{format(tree.total)} from {tree.samples.toLocaleString()} samples{#if !threads}, {format(tree.total / ticks)} per tick over {ticks.toLocaleString()} ticks{/if}</span
+                    >
                 {/if}
                 <span class="flex items-center gap-2 text-faint">
                     <span>0.1%</span>
