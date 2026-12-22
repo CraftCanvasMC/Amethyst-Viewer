@@ -28,7 +28,8 @@
     "svelte": "^5.55.5",
     "tailwindcss": "^4.2.4",
     "typescript": "^5.9.3",
-    "xz-decompress": "^0.2.3"
+    "xz-decompress": "^0.2.3",
+    "yaml": "^2.9.1"
   },
   "devDependencies": {
     "@bufbuild/buf": "^1.76.0",
