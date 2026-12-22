@@ -1,14 +1,17 @@
 <script lang="ts">
     import { buildCallTree, ROOT, type SampleKind } from "@/lib/analysis/call-tree";
-    import { regionLabel, regionStats } from "@/lib/analysis/regions";
+    import { regionLabel } from "@/lib/analysis/regions";
     import { isModded } from "@/lib/analysis/source-shares";
     import type { TimeRange } from "@/lib/analysis/time-range";
     import { findCalls, hotPath, SMALLEST_SHARE, treeRows } from "@/lib/analysis/tree-rows";
     import { formatBytes, formatNanos } from "@/lib/format";
+    import { heat, HEAT_GRADIENT } from "@/lib/heat";
     import type { ParsedReport } from "@/lib/report/report";
     import type { Samples } from "@/lib/report/sections/samples";
+    import { GLOBAL_HANDLE } from "@/lib/report/sections/timeline";
     import ChevronRight from "@lucide/svelte/icons/chevron-right";
     import Search from "@lucide/svelte/icons/search";
+    import X from "@lucide/svelte/icons/x";
     import RangeNote from "../RangeNote.svelte";
 
     interface Props {
@@ -31,11 +34,12 @@
     const limit = 1000;
 
     let everyThread = $state(false);
+    let hideNative = $state(true);
     let query = $state("");
 
     const metadata = $derived(report.sections.metadata);
     const timeline = $derived(report.sections.timeline);
-    const regions = $derived(timeline ? regionStats(timeline, (metadata?.tickIntervalNs ?? 50_000_000) / 1000) : []);
+    const hasGlobal = $derived(timeline?.handles.some((handle) => handle.id === GLOBAL_HANDLE) ?? false);
 
     const plugins = $derived(
         samples.sources
@@ -44,11 +48,23 @@
             .sort((a, b) => a.name.localeCompare(b.name))
     );
 
-    const tree = $derived(buildCallTree(samples, { kind, handle: region, fromMicros: range?.from, toMicros: range?.to, gameThreadsOnly: !everyThread && plugin === undefined, source: plugin }));
+    const tree = $derived(buildCallTree(samples, { kind, handle: region, fromMicros: range?.from, toMicros: range?.to, gameThreadsOnly: !everyThread && plugin === undefined, source: plugin, hideNative }));
     const needle = $derived(query.trim().toLowerCase());
     const found = $derived(needle.length > 1 ? findCalls(samples, tree, needle) : undefined);
     let open = $derived(found?.open ?? new Set(hotPath(tree, ROOT)));
     const rows = $derived(treeRows(tree, open));
+
+    let hovered = $state<number>();
+    const subtreeEnd = $derived.by(() => {
+        if (hovered === undefined || !rows[hovered]) return -1;
+        let end = hovered + 1;
+        while (end < rows.length && rows[end].depth > rows[hovered].depth) end++;
+        return end;
+    });
+
+    const step = 0.875;
+    const guideColors = ["#9b5cff", "#6cb6ff", "#5ee0b0", "#f0b37a", "#ff9e5e", "#ec7cff"];
+    const guides = `repeating-linear-gradient(to right, ${guideColors.map((color, i) => `color-mix(in srgb, ${color} 45%, transparent) ${i * step}rem calc(${i * step}rem + 1px), transparent calc(${i * step}rem + 1px) ${(i + 1) * step}rem`).join(", ")})`;
 
     function toggle(node: number) {
         open = new Set(open.has(node) ? [...open].filter((other) => other !== node) : [...open, ...hotPath(tree, node)]);
@@ -58,9 +74,13 @@
         return kind === "allocation" ? formatBytes(value) : formatNanos(value);
     }
 
+    function share(value: number) {
+        return tree.total > 0 ? value / tree.total : 0;
+    }
+
     function percent(value: number) {
-        const share = tree.total > 0 ? value / tree.total : 0;
-        return share >= SMALLEST_SHARE ? `${(share * 100).toFixed(1)}%` : "";
+        const part = share(value);
+        return part >= SMALLEST_SHARE ? `${(part * 100).toFixed(1)}%` : "";
     }
 
     function owner(node: number) {
@@ -75,7 +95,21 @@
         const method = strings[frames.methodName[frame]] ?? "unknown";
         const nested = type.indexOf("$");
         const dot = type.includes(".so") ? -1 : type.lastIndexOf(".", nested < 0 ? type.length : nested);
-        return { pkg: type.slice(0, dot + 1), method: type ? `${type.slice(dot + 1)}.${method}` : method, plugin: owner(node) === owner(tree.parent[node]) ? undefined : owner(node) };
+        const pretty = readable(type ? type.slice(dot + 1) : "", method);
+        return { pkg: type.slice(0, dot + 1), raw: `${type}${type ? "." : ""}${method}`, ...pretty, plugin: owner(node) === owner(tree.parent[node]) ? undefined : owner(node) };
+    }
+
+    function readable(type: string, method: string) {
+        const wrapper = /\$\$Lambda(?:[$./].*)?$/.exec(type);
+        const body = /^lambda\$(.+)\$\d+$/.exec(method);
+        let enclosing = body ? (body[1].split("$").filter(Boolean).at(-1) ?? method) : method;
+        if (body && enclosing === "new") enclosing = "<init>";
+        if (body && enclosing === "static") enclosing = "<clinit>";
+        return {
+            type: (wrapper ? type.slice(0, wrapper.index) : type).replace(/\$(?=[A-Za-z_])/g, "."),
+            method: enclosing,
+            lambda: wrapper ? ("wrapper" as const) : body ? ("body" as const) : undefined,
+        };
     }
 </script>
 
@@ -97,13 +131,11 @@
                 <Search class="size-4 flex-none text-faint" />
                 <input aria-label="Search the call tree" bind:value={query} class="h-9 w-full bg-transparent text-text placeholder:text-faint focus-visible:outline-none" placeholder="Search classes and methods" type="search" />
             </label>
-            {#if regions.length}
-                <select aria-label="Region" bind:value={region} class="h-9 cursor-pointer rounded-lg border border-line bg-card px-3 text-text">
-                    <option value={undefined}>All regions</option>
-                    {#each regions as { handle } (handle)}
-                        <option value={handle}>{regionLabel(timeline, handle)}</option>
-                    {/each}
-                </select>
+            {#if hasGlobal}
+                <label class="flex cursor-pointer items-center gap-2"><input checked={region === GLOBAL_HANDLE} class="accent-violet" onchange={(event) => (region = event.currentTarget.checked ? GLOBAL_HANDLE : undefined)} type="checkbox" />Global tick only</label>
+            {/if}
+            {#if region !== undefined && region !== GLOBAL_HANDLE}
+                <button class="flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-tint-line bg-tint-strong px-3 text-text" onclick={() => (region = undefined)} title="Show every region again" type="button">{regionLabel(timeline, region)} only<X class="size-3.5 text-muted" /></button>
             {/if}
             {#if plugins.length}
                 <select aria-label={isModded(samples) ? "Mod" : "Plugin"} bind:value={plugin} class="h-9 cursor-pointer rounded-lg border border-line bg-card px-3 text-text">
@@ -113,6 +145,9 @@
                     {/each}
                 </select>
             {/if}
+            <button aria-pressed={hideNative} class="h-9 cursor-pointer rounded-lg border px-3 transition-colors {hideNative ? 'border-tint-line bg-tint-strong text-text' : 'border-line bg-card text-muted hover:text-text'}" onclick={() => (hideNative = !hideNative)} title="Native, C++ and kernel frames (libc, JVM stubs) are folded into the Java method that called them" type="button">
+                {hideNative ? "Native frames hidden" : "Hide native frames"}
+            </button>
             {#if metadata?.settings.sampling?.everything && region === undefined && plugin === undefined && kind !== "wall"}
                 <label class="flex cursor-pointer items-center gap-2"><input bind:checked={everyThread} class="accent-violet" type="checkbox" />Include other threads</label>
             {/if}
@@ -125,26 +160,39 @@
                 {:else}
                     <span>{format(tree.total)} from {tree.samples.toLocaleString()} samples</span>
                 {/if}
-                <span class="text-faint">Calls under 0.1% are left out</span>
+                <span class="flex items-center gap-2 text-faint">
+                    <span>0.1%</span>
+                    <span aria-hidden="true" class="h-1.5 w-24 rounded-full" style:background={HEAT_GRADIENT}></span>
+                    <span>100%</span>
+                    <span class="ml-2">Calls under 0.1% are left out</span>
+                </span>
             </p>
             <div class="overflow-x-auto font-mono text-[0.8125rem] whitespace-nowrap">
-                <p class="flex gap-3 border-b border-line px-2 pb-2 font-sans text-muted">
-                    <span class="w-12 text-right">Total</span>
-                    <span class="w-12 text-right">Self</span>
+                <p class="flex gap-3 border-b border-line px-2 pb-2 font-sans text-xs tracking-wide text-faint uppercase">
+                    <span class="w-14 text-right">Total</span>
+                    <span class="w-16"></span>
                     <span class="pl-4.5">Method</span>
                 </p>
                 <ul class="min-w-max pt-1">
-                    {#each rows.slice(0, limit) as { node, depth, leaf } (node)}
-                        {@const { pkg, method, plugin } = name(node)}
-                        <li>
-                            <button aria-expanded={leaf ? undefined : open.has(node)} class="flex w-full items-center gap-3 rounded-md px-2 py-1 text-left hover:bg-card {leaf ? '' : 'cursor-pointer'}" onclick={() => !leaf && toggle(node)} title="{pkg}{method}&#10;{format(tree.totals[node])} total, {format(tree.selfs[node])} self" type="button">
-                                <span class="w-12 text-right text-violet-light">{percent(tree.totals[node])}</span>
-                                <span class="w-12 text-right text-faint">{percent(tree.selfs[node])}</span>
-                                <span class="flex items-center" style:padding-left="{depth * 0.875}rem">
-                                    <ChevronRight class="mr-1 size-3.5 text-faint transition-transform {leaf ? 'invisible' : open.has(node) ? 'rotate-90' : ''}" />
-                                    <span class="text-faint">{pkg}</span><span class={found?.matches.has(node) ? "rounded-xs bg-violet/40" : ""}>{method}</span>
+                    {#each rows.slice(0, limit) as { node, depth, leaf }, index (node)}
+                        {@const { pkg, raw, type, method, lambda, plugin } = name(node)}
+                        {@const total = share(tree.totals[node])}
+                        <li class={hovered !== undefined && index > hovered && index < subtreeEnd ? "bg-tint/60" : ""}>
+                            <button aria-expanded={leaf ? undefined : open.has(node)} class="group flex w-full items-center gap-3 rounded-md px-2 text-left transition-colors hover:bg-tint-strong {leaf ? '' : 'cursor-pointer'}" onblur={() => (hovered = undefined)} onclick={() => !leaf && toggle(node)} onfocus={() => (hovered = index)} onmouseenter={() => (hovered = index)} onmouseleave={() => (hovered = undefined)} title="{raw}&#10;{format(tree.totals[node])} total, {format(tree.selfs[node])} self{percent(tree.selfs[node]) ? ` (${percent(tree.selfs[node])})` : ''}" type="button">
+                                <span class="w-14 py-1 text-right font-medium tabular-nums" style:color={heat(total)}>{percent(tree.totals[node])}</span>
+                                <span aria-hidden="true" class="h-1.5 w-16 flex-none overflow-hidden rounded-full bg-line">
+                                    <span class="block h-full rounded-full" style:background={heat(total, 0.85)} style:width="{Math.max(total * 100, 1.5)}%"></span>
+                                </span>
+                                <span class="flex items-center self-stretch">
+                                    {#if depth}
+                                        <span aria-hidden="true" class="flex-none self-stretch" style:background={guides} style:background-position="{step / 2}rem 0" style:width="{depth * step}rem"></span>
+                                    {/if}
+                                    <ChevronRight class="mr-1 size-3.5 flex-none text-faint transition-transform group-hover:text-muted {leaf ? 'invisible' : open.has(node) ? 'rotate-90' : ''}" />
+                                    <span class="py-1 {found?.matches.has(node) ? 'rounded-xs bg-violet/40' : ''}">
+                                        <span class="text-faint/70">{pkg}</span>{#if type}<span class="text-text">{type}</span>{#if lambda !== "wrapper"}<span class="text-faint">.</span>{/if}{/if}{#if lambda === "wrapper"}<span class="mx-1 rounded-sm bg-magenta/15 px-1 font-sans text-xs text-magenta" title="Lambda: the generated class that runs it">λ</span>{/if}<span class="text-violet-light">{method}</span>{#if lambda === "body"}<span class="ml-1 rounded-sm bg-magenta/15 px-1 font-sans text-xs text-magenta" title="Lambda body inside this method">λ</span>{/if}
+                                    </span>
                                     {#if plugin}
-                                        <span class="ml-2 rounded-xs bg-orange/15 px-1.5 font-sans text-xs text-orange">{plugin}</span>
+                                        <span class="ml-2 rounded-full bg-orange/15 px-2 font-sans text-xs text-orange">{plugin}</span>
                                     {/if}
                                 </span>
                             </button>

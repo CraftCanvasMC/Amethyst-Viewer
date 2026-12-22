@@ -1,4 +1,4 @@
-import { NO_INDEX, type Samples, type SampleSet } from "@/lib/report/sections/samples";
+import { FrameType, NO_INDEX, type Samples, type SampleSet } from "@/lib/report/sections/samples";
 
 export type SampleKind = "wall" | "cpu" | "allocation" | "lock";
 
@@ -13,6 +13,7 @@ export interface CallTreeQuery {
     phase?: number;
     gameThreadsOnly?: boolean;
     source?: number;
+    hideNative?: boolean;
 }
 
 export interface CallTree {
@@ -56,11 +57,17 @@ export function buildCallTree(samples: Samples, query: CallTreeQuery): CallTree 
     const keys = frameKeys(samples, query.merge ?? "method");
     const builder = new TreeBuilder(total);
     const mapped = new Int32Array(nodes.count).fill(NO_INDEX);
+    const native = query.hideNative ? nativeFrames(samples) : undefined;
     for (let n = 0; n < nodes.count; n++) {
         if (subtree[n] === 0) continue;
         const frame = nodes.frame[n];
         const parent = nodes.parent[n] === NO_INDEX ? ROOT : mapped[nodes.parent[n]];
         if (parent === NO_INDEX) continue;
+        if (native && frame !== NO_INDEX && native[frame]) {
+            mapped[n] = parent;
+            if (parent !== ROOT) builder.selfs[parent] += weight[n];
+            continue;
+        }
         if (owners && parent === ROOT && samples.frames.source[frame] !== query.source) {
             mapped[n] = ROOT;
             continue;
@@ -72,6 +79,23 @@ export function buildCallTree(samples: Samples, query: CallTreeQuery): CallTree 
     }
 
     return builder.finish(query.kind, count);
+}
+
+const nativeCache = new WeakMap<Samples, Uint8Array>();
+
+export function nativeFrames(samples: Samples): Uint8Array {
+    let cached = nativeCache.get(samples);
+    if (!cached) {
+        const { frames, strings } = samples;
+        cached = new Uint8Array(frames.count);
+        for (let f = 0; f < frames.count; f++) {
+            const type = frames.type[f];
+            const className = strings[frames.className[f]] ?? "";
+            cached[f] = type === FrameType.native || type === FrameType.cpp || type === FrameType.kernel || className === "" || /\.so(\.\d+)*$/.test(className) ? 1 : 0;
+        }
+        nativeCache.set(samples, cached);
+    }
+    return cached;
 }
 
 function owningFrames({ nodes, frames }: Samples, source: number): Int32Array {

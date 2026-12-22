@@ -21,7 +21,7 @@ export function treeRows(tree: CallTree, open: Set<number>): TreeRow[] {
         for (const child of callees(tree, node)) {
             const next = callees(tree, child);
             rows.push({ node: child, depth, leaf: !next.length });
-            if (open.has(child)) walk(child, next.length > 1 ? depth + 1 : depth);
+            if (open.has(child)) walk(child, depth + 1);
         }
     };
     walk(ROOT, 0);
