@@ -1,4 +1,10 @@
 const KEY = "open";
+const SEEN_KEY = "amethyst-viewer:last-seen";
+const CLOSED_TTL = 15 * 60 * 1000;
+
+export function touchReport() {
+    localStorage.setItem(SEEN_KEY, String(Date.now()));
+}
 
 function request<T>(mode: IDBTransactionMode, run: (store: IDBObjectStore) => IDBRequest<T>): Promise<T> {
     return new Promise((resolve, reject) => {
@@ -16,13 +22,20 @@ function request<T>(mode: IDBTransactionMode, run: (store: IDBObjectStore) => ID
 }
 
 export function saveReport(file: File) {
+    touchReport();
     return request("readwrite", (store) => store.put(file, KEY));
 }
 
-export function savedReport() {
+export async function savedReport() {
+    const seen = Number(localStorage.getItem(SEEN_KEY));
+    if (!seen || Date.now() - seen > CLOSED_TTL) {
+        await forgetReport();
+        return undefined;
+    }
     return request<File | undefined>("readonly", (store) => store.get(KEY));
 }
 
 export function forgetReport() {
+    localStorage.removeItem(SEEN_KEY);
     return request("readwrite", (store) => store.delete(KEY));
 }

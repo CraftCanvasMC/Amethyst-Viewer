@@ -1,6 +1,6 @@
 <script lang="ts">
     import { loadReport, type ParsedReport } from "@/lib/report/report";
-    import { forgetReport, saveReport, savedReport } from "@/lib/report/saved";
+    import { forgetReport, saveReport, savedReport, touchReport } from "@/lib/report/saved";
     import { onMount } from "svelte";
 
     import OpenReport from "./OpenReport.svelte";
@@ -17,6 +17,19 @@
             forgetReport().catch(() => {});
         }
         restoring = false;
+    });
+
+    $effect(() => {
+        if (!loaded) return;
+        touchReport();
+        const interval = setInterval(touchReport, 60_000);
+        window.addEventListener("pagehide", touchReport);
+        document.addEventListener("visibilitychange", touchReport);
+        return () => {
+            clearInterval(interval);
+            window.removeEventListener("pagehide", touchReport);
+            document.removeEventListener("visibilitychange", touchReport);
+        };
     });
 
     function open(file: File, report: ParsedReport) {
