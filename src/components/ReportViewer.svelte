@@ -41,12 +41,6 @@
 
     const modded = $derived(report.sections.samples !== undefined && isModded(report.sections.samples));
     const durationMs = $derived((report.sections.metadata?.durationMicros ?? 0) / 1000);
-
-    function openPlugin(source: number) {
-        plugin = source;
-        region = undefined;
-        active = "call-tree";
-    }
 </script>
 
 <svelte:head>
@@ -91,7 +85,7 @@
     {:else if active === "network" && report.sections.network}
         <NetworkTab bind:range network={report.sections.network} {report} />
     {:else if active === "plugins" && report.sections.samples}
-        <PluginsTab bind:kind bind:range onOpen={openPlugin} samples={report.sections.samples} />
+        <PluginsTab bind:kind bind:range metadata={report.sections.metadata} samples={report.sections.samples} />
     {:else if active === "threads" && report.sections.samples}
         <ThreadsTab bind:range {report} samples={report.sections.samples} />
     {:else if active === "configs"}

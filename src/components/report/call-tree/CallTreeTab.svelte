@@ -3,6 +3,7 @@
     import { regionLabel } from "@/lib/analysis/regions";
     import { isModded } from "@/lib/analysis/source-shares";
     import type { TimeRange } from "@/lib/analysis/time-range";
+    import { frameName, TREE_GUIDES, TREE_STEP } from "@/lib/analysis/frame-name";
     import { findCalls, hotPath, SMALLEST_SHARE, treeRows } from "@/lib/analysis/tree-rows";
     import { formatBytes, formatNanos } from "@/lib/format";
     import { heat, HEAT_GRADIENT } from "@/lib/heat";
@@ -100,9 +101,8 @@
         return end;
     });
 
-    const step = 0.875;
-    const guideColors = ["#9b5cff", "#6cb6ff", "#5ee0b0", "#f0b37a", "#ff9e5e", "#ec7cff"];
-    const guides = `repeating-linear-gradient(to right, ${guideColors.map((color, i) => `color-mix(in srgb, ${color} 45%, transparent) ${i * step}rem calc(${i * step}rem + 1px), transparent calc(${i * step}rem + 1px) ${(i + 1) * step}rem`).join(", ")})`;
+    const step = TREE_STEP;
+    const guides = TREE_GUIDES;
 
     function toggle(node: number) {
         open = new Set(open.has(node) ? [...open].filter((other) => other !== node) : [...open, ...hotPath(tree, node)]);
@@ -143,27 +143,7 @@
     }
 
     function name(node: number) {
-        const { frames, strings } = samples;
-        const frame = tree.frame[node];
-        const type = strings[frames.className[frame]] ?? "";
-        const method = strings[frames.methodName[frame]] ?? "unknown";
-        const nested = type.indexOf("$");
-        const dot = type.includes(".so") ? -1 : type.lastIndexOf(".", nested < 0 ? type.length : nested);
-        const pretty = readable(type ? type.slice(dot + 1) : "", method);
-        return { pkg: type.slice(0, dot + 1), raw: `${type}${type ? "." : ""}${method}`, ...pretty, plugin: owner(node) === owner(tree.parent[node]) ? undefined : owner(node) };
-    }
-
-    function readable(type: string, method: string) {
-        const wrapper = /\$\$Lambda(?:[$./].*)?$/.exec(type);
-        const body = /^lambda\$(.+)\$\d+$/.exec(method);
-        let enclosing = body ? (body[1].split("$").filter(Boolean).at(-1) ?? method) : method;
-        if (body && enclosing === "new") enclosing = "<init>";
-        if (body && enclosing === "static") enclosing = "<clinit>";
-        return {
-            type: (wrapper ? type.slice(0, wrapper.index) : type).replace(/\$(?=[A-Za-z_])/g, "."),
-            method: enclosing,
-            lambda: wrapper ? ("wrapper" as const) : body ? ("body" as const) : undefined,
-        };
+        return { ...frameName(samples, tree.frame[node]), plugin: owner(node) === owner(tree.parent[node]) ? undefined : owner(node) };
     }
 </script>
 

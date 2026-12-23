@@ -38,10 +38,14 @@ export function threadUse(samples: Samples, range?: TimeRange): ThreadUse[] {
     return threads.sort((a, b) => b.cpu - a.cpu);
 }
 
+export function poolName(thread: string): string {
+    return thread.startsWith("[tid=") ? "Unnamed threads" : thread.replace(/[\s#-]*\d+$/, "");
+}
+
 export function threadPools(threads: ThreadUse[]): ThreadPool[] {
     const pools = new Map<string, ThreadPool>();
     for (const thread of threads) {
-        const name = thread.name.startsWith("[tid=") ? "Unnamed threads" : thread.name.replace(/[\s#-]*\d+$/, "");
+        const name = poolName(thread.name);
         const pool = pools.get(name) ?? { name, threads: [], cpu: 0, allocated: 0, blocked: 0 };
         pool.threads.push(thread);
         pool.cpu += thread.cpu;

@@ -1,6 +1,5 @@
 import { NO_INDEX, type Samples, type SampleSet } from "@/lib/report/sections/samples";
-import { frameLabel } from "./call-tree";
-import type { ClassShares } from "./class-shares";
+import { poolName } from "./threads";
 import { inRange, type TimeRange } from "./time-range";
 
 export interface SourceShares {
@@ -43,12 +42,52 @@ export function sourceShares(samples: Samples, set: SampleSet, range?: TimeRange
     return { total, spent, sources, frames };
 }
 
-export function sourceMethods(samples: Samples, shares: SourceShares, source: number): ClassShares {
-    const byName = new Map<string, number>();
-    shares.frames.forEach((value, frame) => {
-        if (value <= 0 || samples.frames.source[frame] !== source) return;
-        const name = frameLabel(samples, frame);
-        byName.set(name, (byName.get(name) ?? 0) + value);
-    });
-    return { total: shares.sources[source], classes: [...byName].map(([name, value]) => ({ name, value })).sort((a, b) => b.value - a.value) };
+export interface SourceThread {
+    thread: number;
+    value: number;
+}
+
+export function sourceThreads(samples: Samples, set: SampleSet, source: number, range?: TimeRange): SourceThread[] {
+    const { nodes, frames } = samples;
+    const through = new Uint8Array(nodes.count);
+    for (let n = 0; n < nodes.count; n++) {
+        const parent = nodes.parent[n];
+        through[n] = (parent !== NO_INDEX && through[parent]) || frames.source[nodes.frame[n]] === source ? 1 : 0;
+    }
+    const byThread = new Map<number, number>();
+    for (let i = 0; i < set.count; i++) {
+        const leaf = set.stack[i];
+        if (leaf === NO_INDEX || !through[leaf] || !inRange(range, set.timeMicros[i])) continue;
+        byThread.set(set.thread[i], (byThread.get(set.thread[i]) ?? 0) + set.value[i]);
+    }
+    return [...byThread].map(([thread, value]) => ({ thread, value })).sort((a, b) => b.value - a.value);
+}
+
+export function threadTotals(samples: Samples, set: SampleSet, range?: TimeRange): Float64Array {
+    const totals = new Float64Array(samples.threads.length);
+    for (let i = 0; i < set.count; i++) {
+        if (inRange(range, set.timeMicros[i])) totals[set.thread[i]] += set.value[i];
+    }
+    return totals;
+}
+
+export interface SourceThreadGroup {
+    name: string;
+    threads: SourceThread[];
+    value: number;
+    game: boolean;
+}
+
+export function threadGroups(samples: Samples, threads: SourceThread[]): SourceThreadGroup[] {
+    const groups = new Map<string, SourceThreadGroup>();
+    for (const entry of threads) {
+        const thread = samples.threads[entry.thread];
+        const name = poolName(thread?.name ?? `Thread ${entry.thread}`);
+        const group = groups.get(name) ?? { name, threads: [], value: 0, game: false };
+        group.threads.push(entry);
+        group.value += entry.value;
+        group.game ||= thread?.game ?? false;
+        groups.set(name, group);
+    }
+    return [...groups.values()].sort((a, b) => b.value - a.value);
 }
