@@ -193,22 +193,24 @@
     }}
 />
 
-<div class="mb-4 flex flex-wrap items-center justify-between gap-x-5 gap-y-3">
-    <div class="flex flex-wrap gap-x-5 gap-y-1 text-[0.8125rem] text-muted">
-        <span class="flex items-center gap-2"><span class="size-2.5 rounded-xs bg-violet"></span>{view} used</span>
-        <span class="flex items-center gap-2"><span class="w-4 border-t-2 border-dashed border-muted"></span>Committed</span>
-        {#if max !== undefined}
-            <span class="flex items-center gap-2"><span class="w-4 border-t-2 border-dotted border-magenta"></span>Max {formatBytes(max)}{shownMax === undefined ? ", way above the chart" : ""}</span>
-        {/if}
-        {#if events.length}
-            <span class="flex items-center gap-2"><span class="h-3 w-0.5 rounded-full bg-sky"></span>GC run, click one to find it below</span>
-        {/if}
-        <span class="text-faint">Drag across the chart to pick a time range</span>
+<div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+    <div class="flex min-w-0 flex-1 flex-col gap-1 text-[0.8125rem] text-muted">
+        <div class="flex flex-wrap gap-x-5 gap-y-1">
+            <span class="flex items-center gap-2"><span class="size-2.5 rounded-xs bg-violet"></span>{view} used</span>
+            <span class="flex items-center gap-2"><span class="w-4 border-t-2 border-dashed border-muted"></span>Committed</span>
+            {#if max !== undefined}
+                <span class="flex items-center gap-2"><span class="w-4 border-t-2 border-dotted border-magenta"></span>Max {formatBytes(max)}{shownMax === undefined ? ", way above the chart" : ""}</span>
+            {/if}
+            {#if events.length}
+                <span class="flex items-center gap-2"><span class="h-3 w-0.5 rounded-full bg-sky"></span>GC run, click one to find it below</span>
+            {/if}
+        </div>
+        <p class="text-xs text-faint">Drag across the chart to pick a time range</p>
     </div>
     {#if groups.length}
-        <div aria-label="Memory to show" class="flex rounded-md border border-line bg-card p-0.5 text-[0.8125rem]" role="group">
+        <div aria-label="Memory to show" class="flex max-w-full flex-none flex-wrap self-start rounded-md border border-line bg-card p-0.5 text-[0.8125rem]" role="group">
             {#each ["Heap", ...groups.map((group) => group.label)] as label (label)}
-                <button aria-pressed={label === view} class="cursor-pointer rounded-sm px-3 py-1 font-medium transition-colors {label === view ? 'bg-violet text-ground' : 'text-muted hover:text-text'}" onclick={() => (view = label)} type="button">{label}</button>
+                <button aria-pressed={label === view} class="cursor-pointer rounded-sm px-3 py-1 font-medium whitespace-nowrap transition-colors {label === view ? 'bg-violet text-ground' : 'text-muted hover:text-text'}" onclick={() => (view = label)} type="button">{label}</button>
             {/each}
         </div>
     {/if}

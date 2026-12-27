@@ -45,13 +45,13 @@
 </svelte:head>
 
 <SiteHeader onHome={onClose}>
-    <span aria-hidden="true" class="h-5 w-px flex-none bg-line"></span>
-    <div class="flex h-8 min-w-0 items-center gap-2.5 rounded-md bg-card px-2.5 text-[0.8125rem]">
+    <span aria-hidden="true" class="hidden h-5 w-px flex-none bg-line sm:block"></span>
+    <div class="flex h-8 min-w-0 items-center gap-2 rounded-md bg-card px-2.5 text-[0.8125rem] sm:gap-2.5">
         <span aria-hidden="true" class="icon-[mingcute--file-fill] size-4 flex-none text-violet-light"></span>
         <span class="min-w-0 truncate font-mono text-text">{name}</span>
         {#if durationMs > 0}
-            <span aria-hidden="true" class="h-3.5 w-px flex-none bg-line-strong"></span>
-            <span class="inline-flex flex-none items-center gap-1.5 whitespace-nowrap text-muted tabular-nums">
+            <span aria-hidden="true" class="hidden h-3.5 w-px flex-none bg-line-strong sm:block"></span>
+            <span class="hidden flex-none items-center gap-1.5 whitespace-nowrap text-muted tabular-nums sm:inline-flex">
                 <span aria-hidden="true" class="icon-[mingcute--time-fill] size-4 text-faint"></span>
                 {formatDuration(durationMs)}
             </span>
@@ -61,7 +61,7 @@
         <ReportHeader metadata={report.sections.metadata} />
     {/snippet}
     {#snippet end()}
-        <button aria-label="Close the report" class="flex size-8 flex-none cursor-pointer items-center justify-center rounded-md bg-card text-muted transition-colors hover:bg-raised hover:text-text" onclick={onClose} title="Close" type="button">
+        <button aria-label="Close the report" class="ml-auto flex size-8 flex-none cursor-pointer items-center justify-center rounded-md bg-card text-muted transition-colors hover:bg-raised hover:text-text sm:ml-0" onclick={onClose} title="Close" type="button">
             <span aria-hidden="true" class="icon-[mingcute--close-fill] size-4"></span>
         </button>
     {/snippet}

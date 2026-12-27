@@ -30,11 +30,11 @@
 </script>
 
 <div class="mb-4 flex flex-wrap items-center justify-between gap-x-5 gap-y-3 text-[0.8125rem]">
-    <span class="text-faint">Drag across the chart to pick a time range</span>
-    <div aria-label="Lines to show" class="flex rounded-md border border-line bg-card p-0.5" role="group">
+    <span class="text-xs text-faint">Drag across the chart to pick a time range</span>
+    <div aria-label="Lines to show" class="flex flex-wrap items-center gap-1.5" role="group">
         {#each lines as line (line.key)}
             {@const on = !hidden.includes(line.key)}
-            <button aria-pressed={on} class="flex cursor-pointer items-center gap-2 rounded-sm px-3 py-1 font-medium transition-colors {on ? 'bg-raised text-text' : 'text-faint hover:text-muted'}" onclick={() => toggle(line.key)} type="button"><span class="size-2.5 rounded-xs {line.swatch} {on ? '' : 'opacity-30'}"></span>{line.label}</button>
+            <button aria-pressed={on} class="flex cursor-pointer items-center gap-2 rounded-md px-3 py-1.5 font-medium transition-colors {on ? 'bg-raised text-text' : 'bg-card text-faint hover:text-muted'}" onclick={() => toggle(line.key)} type="button"><span class="size-2.5 rounded-xs {line.swatch} {on ? '' : 'opacity-30'}"></span>{line.label}</button>
         {/each}
     </div>
 </div>

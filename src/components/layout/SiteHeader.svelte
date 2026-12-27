@@ -30,7 +30,7 @@
 <svelte:window onkeydown={onKeydown} />
 
 <header class="sticky top-0 z-20 [zoom:calc(120/115)] border-b border-line bg-panel">
-    <div class="mx-auto flex h-14 max-w-7xl items-center gap-4 px-4 sm:px-6 lg:px-8">
+    <div class="mx-auto flex h-14 max-w-7xl items-center gap-2.5 px-3 sm:gap-4 sm:px-6 lg:px-8">
         <a class="flex-none transition-opacity hover:opacity-85" href="/" onclick={goHome}>
             <Wordmark />
         </a>
@@ -48,7 +48,7 @@
             </nav>
         {/if}
 
-        <div class="ml-auto flex flex-none items-center gap-2">
+        <div class="ml-auto flex-none items-center gap-2 {children ? 'hidden sm:flex' : 'flex'}">
             {@render info?.()}
             <div class="flex items-center gap-1">
                 <a aria-label="Amethyst Viewer on GitHub" class="flex size-8 items-center justify-center rounded-md text-muted transition-colors hover:bg-card hover:text-text" href={links.github} rel="noopener" target="_blank">
