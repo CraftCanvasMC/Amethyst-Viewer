@@ -32,6 +32,4 @@ function readable(type: string, method: string) {
 
 export const TREE_STEP = 0.875;
 
-const guideColors = ["#9b5cff", "#6cb6ff", "#5ee0b0", "#f0b37a", "#ff9e5e", "#ec7cff"];
-
-export const TREE_GUIDES = `repeating-linear-gradient(to right, ${guideColors.map((color, i) => `color-mix(in srgb, ${color} 45%, transparent) ${i * TREE_STEP}rem calc(${i * TREE_STEP}rem + 1px), transparent calc(${i * TREE_STEP}rem + 1px) ${(i + 1) * TREE_STEP}rem`).join(", ")})`;
+export const TREE_GUIDES = `repeating-linear-gradient(to right, var(--color-line) 0 1px, transparent 1px ${TREE_STEP}rem)`;
