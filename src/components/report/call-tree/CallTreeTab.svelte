@@ -10,9 +10,6 @@
     import type { ParsedReport } from "@/lib/report/report";
     import type { Samples } from "@/lib/report/sections/samples";
     import { GLOBAL_HANDLE } from "@/lib/report/sections/timeline";
-    import ChevronRight from "@lucide/svelte/icons/chevron-right";
-    import Search from "@lucide/svelte/icons/search";
-    import X from "@lucide/svelte/icons/x";
     import Select from "../../ui/Select.svelte";
     import RangeNote from "../RangeNote.svelte";
     import TimelineCharts from "../TimelineCharts.svelte";
@@ -147,22 +144,22 @@
     }
 </script>
 
-<div class="flex flex-col gap-8">
-    <div class="-mb-4 flex flex-wrap items-center justify-between gap-x-5 gap-y-3">
+<div class="flex flex-col gap-6">
+    <div class="flex flex-wrap items-center justify-between gap-x-5 gap-y-3">
         {#if embedded}
-            <h3 class="pl-1 text-lg font-semibold tracking-tight">Call tree</h3>
+            <h3 class="text-base font-semibold tracking-tight text-text">Call tree</h3>
         {:else}
-            <h2 class="pl-1 text-2xl font-semibold tracking-tight">Call tree</h2>
+            <h2 class="text-xl font-semibold tracking-tight text-text">Call tree</h2>
         {/if}
-        <div class="flex flex-wrap items-center gap-3">
-            <div aria-label="View" class="flex rounded-lg border border-line bg-card p-0.5 text-[0.8125rem]" role="group">
+        <div class="flex flex-wrap items-center gap-2.5">
+            <div aria-label="View" class="flex rounded-md border border-line bg-panel p-0.5 text-[0.8125rem]" role="group">
                 {#each [{ id: "tree", label: "Tree" }, { id: "flame", label: "Flame graph" }] as const as { id, label } (id)}
-                    <button aria-pressed={id === view} class="cursor-pointer rounded-md px-3 py-1 transition-colors {id === view ? 'bg-tint-strong text-text' : 'text-muted hover:text-text'}" onclick={() => (view = id)} type="button">{label}</button>
+                    <button aria-pressed={id === view} class="cursor-pointer rounded-sm px-3 py-1 font-medium transition-colors {id === view ? 'bg-violet text-ground' : 'text-muted hover:text-text'}" onclick={() => (view = id)} type="button">{label}</button>
                 {/each}
             </div>
-            <div aria-label="Samples to show" class="flex rounded-lg border border-line bg-card p-0.5 text-[0.8125rem]" role="group">
+            <div aria-label="Samples to show" class="flex rounded-md border border-line bg-panel p-0.5 text-[0.8125rem]" role="group">
                 {#each available as { id, label } (id)}
-                    <button aria-pressed={id === kind} class="cursor-pointer rounded-md px-3 py-1 transition-colors {id === kind ? 'bg-tint-strong text-text' : 'text-muted hover:text-text'}" onclick={() => (kind = id)} type="button">{label}</button>
+                    <button aria-pressed={id === kind} class="cursor-pointer rounded-sm px-3 py-1 font-medium transition-colors {id === kind ? 'bg-violet text-ground' : 'text-muted hover:text-text'}" onclick={() => (kind = id)} type="button">{label}</button>
                 {/each}
             </div>
         </div>
@@ -172,50 +169,52 @@
         <RangeNote bind:range text="The tree only counts" />
     {/if}
 
-    <section aria-label="Call tree" class="rounded-2xl border border-line bg-panel/70 p-6">
-        <div class="mb-4 flex flex-wrap items-center gap-x-5 gap-y-3 text-[0.8125rem] text-muted">
-            <label class="flex min-w-60 flex-1 items-center gap-2.5 rounded-lg border border-line bg-card px-3 transition-colors focus-within:border-tint-line">
-                <Search class="size-4 flex-none text-faint" />
+    <section aria-label="Call tree" class="rounded-lg border border-line bg-panel p-5">
+        <div class="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2.5 text-[0.8125rem] text-muted">
+            <label class="flex min-w-60 flex-1 items-center gap-2.5 rounded-md border border-line bg-card px-3 transition-colors focus-within:border-violet">
+                <span aria-hidden="true" class="icon-[mingcute--search-2-fill] size-4 flex-none text-faint"></span>
                 <input aria-label="Search the call tree" bind:value={query} class="h-9 w-full bg-transparent text-text placeholder:text-faint focus-visible:outline-none" placeholder="Search classes and methods" type="search" />
             </label>
             {#if hasGlobal && !embedded}
-                <div aria-label="Threads to show" class="flex h-9 items-center rounded-lg border border-line bg-card p-0.5" role="group">
+                <div aria-label="Threads to show" class="flex h-9 items-center rounded-md border border-line bg-card p-0.5" role="group">
                     {#each [{ id: undefined, label: "Game Threads", title: "Every region and the global tick" }, { id: GLOBAL_HANDLE, label: "Global Tick", title: "Only work that isn't tied to one region" }] as { id, label, title } (label)}
-                        <button aria-pressed={region === id} class="h-full cursor-pointer rounded-md px-3 transition-colors {region === id ? 'bg-tint-strong text-text' : 'text-muted hover:text-text'}" onclick={() => (region = id)} {title} type="button">{label}</button>
+                        <button aria-pressed={region === id} class="h-full cursor-pointer rounded-sm px-3 font-medium transition-colors {region === id ? 'bg-violet text-ground' : 'text-muted hover:text-text'}" onclick={() => (region = id)} {title} type="button">{label}</button>
                     {/each}
                 </div>
             {/if}
             {#if region !== undefined && region !== GLOBAL_HANDLE && !embedded}
-                <button class="flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-tint-line bg-tint-strong px-3 text-text" onclick={() => (region = undefined)} title="Show every region again" type="button">{regionLabel(timeline, region)} only<X class="size-3.5 text-muted" /></button>
+                <button class="flex h-9 cursor-pointer items-center gap-2 rounded-md bg-tint-strong px-3 font-medium text-violet-light transition-colors hover:bg-tint" onclick={() => (region = undefined)} title="Show every region again" type="button">{regionLabel(timeline, region)} only<span aria-hidden="true" class="icon-[mingcute--close-fill] size-3.5"></span></button>
             {/if}
             {#if plugins.length}
                 <Select bind:value={plugin} class="min-w-44" label={isModded(samples) ? "Mod" : "Plugin"} options={[{ value: undefined, label: isModded(samples) ? "Every mod" : "Every plugin" }, ...plugins.map(({ name, index }) => ({ value: index as number | undefined, label: name }))]} />
             {/if}
-            <button aria-pressed={hideNative} class="h-9 cursor-pointer rounded-lg border px-3 transition-colors {hideNative ? 'border-tint-line bg-tint-strong text-text' : 'border-line bg-card text-muted hover:text-text'}" onclick={() => (nativeChoice = !hideNative)} title="Native, C++ and kernel frames (libc, JVM stubs) are folded into the Java method that called them" type="button">
+            <button aria-pressed={hideNative} class="h-9 cursor-pointer rounded-md px-3 font-medium transition-colors {hideNative ? 'bg-tint-strong text-violet-light' : 'bg-card text-muted hover:bg-raised hover:text-text'}" onclick={() => (nativeChoice = !hideNative)} title="Native, C++ and kernel frames (libc, JVM stubs) are folded into the Java method that called them" type="button">
                 {hideNative ? "Native frames hidden" : "Hide native frames"}
             </button>
             {#if !threads}
-                <button aria-pressed={perTick} class="h-9 cursor-pointer rounded-lg border px-3 transition-colors {perTick ? 'border-tint-line bg-tint-strong text-text' : 'border-line bg-card text-muted hover:text-text'}" onclick={() => (perTick = !perTick)} title="Show each call's cost per tick over {ticks.toLocaleString()} ticks, instead of its share of the total" type="button">
+                <button aria-pressed={perTick} class="h-9 cursor-pointer rounded-md px-3 font-medium transition-colors {perTick ? 'bg-tint-strong text-violet-light' : 'bg-card text-muted hover:bg-raised hover:text-text'}" onclick={() => (perTick = !perTick)} title="Show each call's cost per tick over {ticks.toLocaleString()} ticks, instead of its share of the total" type="button">
                     {kind === "allocation" ? "Bytes per tick" : "ms per tick"}
                 </button>
             {/if}
             {#if !threads && metadata?.settings.sampling?.everything && region === undefined && plugin === undefined && kind !== "wall"}
-                <label class="flex cursor-pointer items-center gap-2"><input bind:checked={everyThread} class="accent-violet" type="checkbox" />Include other threads</label>
+                <button aria-pressed={everyThread} class="h-9 cursor-pointer rounded-md px-3 font-medium transition-colors {everyThread ? 'bg-tint-strong text-violet-light' : 'bg-card text-muted hover:bg-raised hover:text-text'}" onclick={() => (everyThread = !everyThread)} type="button">
+                    {everyThread ? "Other threads included" : "Include other threads"}
+                </button>
             {/if}
         </div>
 
         {#if rows.length}
             <p class="mb-3 flex flex-wrap justify-between gap-x-4 text-[0.8125rem] text-muted">
                 {#if found}
-                    <span>{found.matches.size.toLocaleString()} {found.matches.size === 1 ? "match" : "matches"}, {percent(found.value) || "0%"} of {format(tree.total)}</span>
+                    <span class="tabular-nums">{found.matches.size.toLocaleString()} {found.matches.size === 1 ? "match" : "matches"}, {percent(found.value) || "0%"} of {format(tree.total)}</span>
                 {:else}
-                    <span
+                    <span class="tabular-nums"
                         >{format(tree.total)} from {tree.samples.toLocaleString()} samples{#if !threads}, {format(tree.total / ticks)} per tick over {ticks.toLocaleString()} ticks{/if}</span
                     >
                 {/if}
-                <span class="flex items-center gap-2 text-faint">
+                <span class="flex items-center gap-2 text-xs text-faint tabular-nums">
                     <span>0.1%</span>
-                    <span aria-hidden="true" class="h-1.5 w-24 rounded-full" style:background={HEAT_GRADIENT}></span>
+                    <span aria-hidden="true" class="h-1.5 w-24 rounded-xs" style:background={HEAT_GRADIENT}></span>
                     <span>100%</span>
                     <span class="ml-2">Calls under 0.1% are left out</span>
                 </span>
@@ -224,7 +223,7 @@
                 <FlameGraph color={(node) => heat(share(tree.totals[node]))} {details} {label} matches={found?.matches} {tree} />
             {:else}
                 <div class="overflow-x-auto font-mono text-[0.8125rem] whitespace-nowrap">
-                    <p class="flex gap-3 border-b border-line px-2 pb-2 font-sans text-xs tracking-wide text-faint uppercase">
+                    <p class="flex gap-3 border-b border-line px-2 pb-2 font-sans text-xs font-medium tracking-wider text-faint uppercase">
                         <span class="{perTick ? 'w-20' : 'w-14'} text-right">{perTick ? "Per tick" : "Total"}</span>
                         <span class="w-16"></span>
                         <span class="pl-4.5">Method</span>
@@ -233,22 +232,22 @@
                         {#each rows.slice(0, limit) as { node, depth, leaf }, index (node)}
                             {@const { pkg, raw, type, method, lambda, plugin } = name(node)}
                             {@const total = share(tree.totals[node])}
-                            <li class={hovered !== undefined && index > hovered && index < subtreeEnd ? "bg-tint/60" : ""}>
-                                <button aria-expanded={leaf ? undefined : open.has(node)} class="group flex w-full items-center gap-3 rounded-md px-2 text-left transition-colors hover:bg-tint-strong {leaf ? '' : 'cursor-pointer'}" onblur={() => (hovered = undefined)} onclick={() => !leaf && toggle(node)} onfocus={() => (hovered = index)} onmouseenter={() => (hovered = index)} onmouseleave={() => (hovered = undefined)} title="{raw}&#10;{format(tree.totals[node])} total, {format(tree.selfs[node])} self{percent(tree.selfs[node]) ? ` (${percent(tree.selfs[node])})` : ''}" type="button">
+                            <li class={hovered !== undefined && index > hovered && index < subtreeEnd ? "bg-tint" : ""}>
+                                <button aria-expanded={leaf ? undefined : open.has(node)} class="group flex w-full items-center gap-3 rounded-sm px-2 text-left transition-colors hover:bg-card {leaf ? '' : 'cursor-pointer'}" onblur={() => (hovered = undefined)} onclick={() => !leaf && toggle(node)} onfocus={() => (hovered = index)} onmouseenter={() => (hovered = index)} onmouseleave={() => (hovered = undefined)} title="{raw}&#10;{format(tree.totals[node])} total, {format(tree.selfs[node])} self{percent(tree.selfs[node]) ? ` (${percent(tree.selfs[node])})` : ''}" type="button">
                                     <span class="{perTick ? 'w-20' : 'w-14'} py-1 text-right font-medium tabular-nums" style:color={heat(total)}>{amount(tree.totals[node])}</span>
-                                    <span aria-hidden="true" class="h-1.5 w-16 flex-none overflow-hidden rounded-full bg-line">
-                                        <span class="block h-full rounded-full" style:background={heat(total, 0.85)} style:width="{Math.max(total * 100, 1.5)}%"></span>
+                                    <span aria-hidden="true" class="h-1.5 w-16 flex-none overflow-hidden rounded-xs bg-card">
+                                        <span class="block h-full rounded-xs" style:background={heat(total, 0.9)} style:width="{Math.max(total * 100, 1.5)}%"></span>
                                     </span>
                                     <span class="flex items-center self-stretch">
                                         {#if depth}
                                             <span aria-hidden="true" class="flex-none self-stretch" style:background={guides} style:background-position="{step / 2}rem 0" style:width="{depth * step}rem"></span>
                                         {/if}
-                                        <ChevronRight class="mr-1 size-3.5 flex-none text-faint transition-transform group-hover:text-muted {leaf ? 'invisible' : open.has(node) ? 'rotate-90' : ''}" />
-                                        <span class="py-1 {found?.matches.has(node) ? 'rounded-xs bg-violet/40' : ''}">
-                                            <span class="text-faint/70">{pkg}</span>{#if type}<span class="text-text">{type}</span>{#if lambda !== "wrapper"}<span class="text-faint">.</span>{/if}{/if}{#if lambda === "wrapper"}<span class="mx-1 rounded-sm bg-magenta/15 px-1 font-sans text-xs text-magenta" title="Lambda: the generated class that runs it">λ</span>{/if}<span class="text-violet-light">{method}</span>{#if lambda === "body"}<span class="ml-1 rounded-sm bg-magenta/15 px-1 font-sans text-xs text-magenta" title="Lambda body inside this method">λ</span>{/if}
+                                        <span aria-hidden="true" class="icon-[mingcute--right-fill] mr-1 size-4 flex-none text-faint transition-transform group-hover:text-muted {leaf ? 'invisible' : open.has(node) ? 'rotate-90' : ''}"></span>
+                                        <span class="py-1 {found?.matches.has(node) ? 'rounded-xs bg-tint-strong px-0.5' : ''}">
+                                            <span class="text-faint">{pkg}</span>{#if type}<span class="text-text">{type}</span>{#if lambda !== "wrapper"}<span class="text-faint">.</span>{/if}{/if}{#if lambda === "wrapper"}<span class="mx-1 rounded-xs bg-magenta-bg px-1 font-sans text-xs text-magenta" title="Lambda: the generated class that runs it">λ</span>{/if}<span class="text-violet-light">{method}</span>{#if lambda === "body"}<span class="ml-1 rounded-xs bg-magenta-bg px-1 font-sans text-xs text-magenta" title="Lambda body inside this method">λ</span>{/if}
                                         </span>
                                         {#if plugin}
-                                            <span class="ml-2 rounded-full bg-orange/15 px-2 font-sans text-xs text-orange">{plugin}</span>
+                                            <span class="ml-2 rounded-sm bg-orange-bg px-2 py-0.5 font-sans text-xs font-medium text-orange">{plugin}</span>
                                         {/if}
                                     </span>
                                 </button>
@@ -266,7 +265,7 @@
     </section>
 
     {#if points.length}
-        <section aria-label="Timeline" class="rounded-2xl border border-line bg-panel/70 p-6">
+        <section aria-label="Timeline" class="rounded-lg border border-line bg-panel p-5">
             <p class="mb-2 flex flex-wrap justify-between gap-x-4 text-[0.8125rem] text-muted">
                 <span>Drag across the charts to pick a time range</span>
             </p>

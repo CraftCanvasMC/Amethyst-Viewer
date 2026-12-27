@@ -5,8 +5,6 @@
     import { formatBytes, formatNanos } from "@/lib/format";
     import type { Metadata } from "@/lib/report/sections/metadata";
     import type { Samples } from "@/lib/report/sections/samples";
-    import ChevronRight from "@lucide/svelte/icons/chevron-right";
-    import Search from "@lucide/svelte/icons/search";
     import { tick } from "svelte";
     import { SvelteSet } from "svelte/reactivity";
     import RangeNote from "../RangeNote.svelte";
@@ -100,39 +98,39 @@
     }
 </script>
 
-<div class="flex flex-col gap-8">
-    <div class="-mb-4 flex flex-wrap items-center justify-between gap-x-5 gap-y-3">
-        <h2 class="pl-1 text-2xl font-semibold tracking-tight capitalize">{word}s</h2>
+<div class="flex flex-col gap-6">
+    <div class="flex flex-wrap items-center justify-between gap-x-5 gap-y-3">
+        <h2 class="text-xl font-semibold tracking-tight text-text capitalize">{word}s</h2>
         {#if sampled.length}
-            <div aria-label="Samples to show" class="flex rounded-lg border border-line bg-card p-0.5 text-[0.8125rem]" role="group">
+            <div aria-label="Samples to show" class="flex rounded-md border border-line bg-panel p-0.5 text-[0.8125rem]" role="group">
                 {#each kinds.filter(({ id }) => samples[id].enabled) as { id, label } (id)}
-                    <button aria-pressed={id === kind} class="cursor-pointer rounded-md px-3 py-1 transition-colors {id === kind ? 'bg-tint-strong text-text' : 'text-muted hover:text-text'}" onclick={() => (kind = id)} type="button">{label}</button>
+                    <button aria-pressed={id === kind} class="cursor-pointer rounded-sm px-3 py-1 font-medium transition-colors {id === kind ? 'bg-violet text-ground' : 'text-muted hover:text-text'}" onclick={() => (kind = id)} type="button">{label}</button>
                 {/each}
             </div>
         {/if}
     </div>
 
     {#if installed.length}
-        <dl class="flex flex-wrap gap-px overflow-hidden rounded-xl border border-line bg-line">
+        <dl class="flex flex-wrap gap-2">
             {#each stats as stat (stat.label)}
-                <div class="flex min-w-40 flex-1 flex-col-reverse gap-1 bg-panel px-4 py-3.5">
-                    <dt class="text-muted">{stat.label}</dt>
-                    <dd class="text-xl font-semibold tracking-tight text-violet-light">{stat.value}</dd>
+                <div class="flex min-w-44 flex-1 flex-col-reverse gap-1 rounded-lg border border-line bg-panel px-4 py-3.5">
+                    <dt class="text-xs text-muted">{stat.label}</dt>
+                    <dd class="text-xl font-semibold tracking-tight text-violet-light tabular-nums">{stat.value}</dd>
                 </div>
             {/each}
         </dl>
 
         <RangeNote bind:range text="Time and shares here only count" />
 
-        <section aria-label="Installed {word}s" class="rounded-2xl border border-line bg-panel/70 p-6">
+        <section aria-label="Installed {word}s" class="rounded-lg border border-line bg-panel p-5">
             <div class="mb-4 flex flex-wrap items-center gap-x-4 gap-y-3">
-                <h3 class="text-lg font-semibold tracking-tight capitalize">{word}s <span class="text-base font-normal text-faint">({listed.length})</span></h3>
-                <label class="ml-auto flex w-full max-w-md items-center gap-2.5 rounded-lg border border-line bg-card px-3 transition-colors focus-within:border-tint-line sm:w-auto sm:min-w-80">
-                    <Search class="size-4 flex-none text-faint" />
+                <h3 class="text-base font-semibold tracking-tight text-text capitalize">{word}s <span class="font-normal text-faint tabular-nums">({listed.length})</span></h3>
+                <label class="ml-auto flex w-full max-w-md items-center gap-2.5 rounded-md border border-line bg-card px-3 transition-colors focus-within:border-violet sm:w-auto sm:min-w-80">
+                    <span aria-hidden="true" class="icon-[mingcute--search-2-fill] size-4 flex-none text-faint"></span>
                     <input aria-label="Search {word}s" bind:value={query} class="h-9 w-full bg-transparent text-text placeholder:text-faint focus-visible:outline-none" placeholder="Search names, authors and descriptions" spellcheck="false" type="search" />
                 </label>
                 {#if needle}
-                    <span class="text-[0.8125rem] text-muted">{listed.length} of {installed.length} match</span>
+                    <span class="text-xs text-muted tabular-nums">{listed.length} of {installed.length} match</span>
                 {/if}
             </div>
 
@@ -141,25 +139,25 @@
                     {#each listed as source (source.index)}
                         {@const extra = source.authors.length - MAX_AUTHORS}
                         <li>
-                            <button class="flex h-full w-full flex-col gap-1.5 rounded-xl border border-line bg-card px-4 py-3 text-left transition-colors {source.value ? 'cursor-pointer hover:border-tint-line hover:bg-tint' : 'cursor-default'}" disabled={!source.value} onclick={() => jumpTo(source.index)} title={source.value ? `Show ${source.name}'s breakdown` : `${source.name} didn't show up in this profile`} type="button">
+                            <button class="flex h-full w-full flex-col gap-1.5 rounded-md bg-card px-3.5 py-3 text-left transition-colors {source.value ? 'cursor-pointer hover:bg-tint' : 'cursor-default opacity-75'}" disabled={!source.value} onclick={() => jumpTo(source.index)} title={source.value ? `Show ${source.name}'s breakdown` : `${source.name} didn't show up in this profile`} type="button">
                                 <span class="flex flex-wrap items-baseline gap-x-2">
                                     <span class="font-semibold text-text">{source.name}</span>
-                                    {#if source.version}<span class="text-[0.8125rem] text-faint">{version(source.version)}</span>{/if}
-                                    {#if source.kind === "library"}<span class="rounded-full bg-sky/15 px-2 text-xs text-sky">library</span>{/if}
-                                    <span class="ml-auto text-[0.8125rem] tabular-nums {source.value ? 'text-muted' : 'text-faint'}">{source.value ? percent(source.value) : "not sampled"}</span>
+                                    {#if source.version}<span class="font-mono text-xs text-faint">{version(source.version)}</span>{/if}
+                                    {#if source.kind === "library"}<span class="rounded-sm bg-sky-bg px-1.5 py-0.5 text-xs font-medium text-sky">library</span>{/if}
+                                    <span class="ml-auto text-xs tabular-nums {source.value ? 'font-medium text-muted' : 'text-faint'}">{source.value ? percent(source.value) : "not sampled"}</span>
                                 </span>
                                 {#if source.authors.length}
-                                    <span class="text-[0.8125rem] text-muted" title={extra > 0 ? source.authors.join(", ") : undefined}>
+                                    <span class="text-xs text-muted" title={extra > 0 ? source.authors.join(", ") : undefined}>
                                         <span class="text-faint">by</span>
                                         {source.authors.slice(0, MAX_AUTHORS).join(", ")}{#if extra > 0}<span class="text-faint"> +{extra} more</span>{/if}
                                     </span>
                                 {/if}
                                 {#if source.description}
-                                    <span class="line-clamp-2 text-[0.8125rem] text-faint">{source.description}</span>
+                                    <span class="line-clamp-2 text-xs text-faint">{source.description}</span>
                                 {/if}
                                 {#if source.value}
-                                    <span aria-hidden="true" class="mt-auto block h-1.5 w-full overflow-hidden rounded-full bg-line">
-                                        <span class="block h-full rounded-full bg-violet" style:width="{hottest ? (source.value / hottest) * 100 : 0}%"></span>
+                                    <span aria-hidden="true" class="mt-auto block h-1.5 w-full overflow-hidden rounded-xs bg-panel">
+                                        <span class="block h-full rounded-xs bg-violet" style:width="{hottest ? (source.value / hottest) * 100 : 0}%"></span>
                                     </span>
                                 {/if}
                             </button>
@@ -172,14 +170,14 @@
         </section>
 
         <section aria-label="Breakdown by {word}" class="flex flex-col gap-3">
-            <div class="flex flex-col gap-1 pl-1">
+            <div class="flex flex-col gap-1">
                 <div class="flex flex-wrap items-center justify-between gap-3">
-                    <h3 class="text-lg font-semibold tracking-tight">Breakdown by {word}</h3>
+                    <h3 class="text-base font-semibold tracking-tight text-text">Breakdown by {word}</h3>
                     <div class="flex flex-wrap items-center gap-2">
-                        <button aria-pressed={hideNative} class="h-8 cursor-pointer rounded-lg border px-3 text-[0.8125rem] transition-colors {hideNative ? 'border-tint-line bg-tint-strong text-text' : 'border-line bg-card text-muted hover:text-text'}" onclick={() => (hideNative = !hideNative)} title="Native, C++ and kernel frames (libc, JVM stubs) are folded into the Java method that called them" type="button">
+                        <button aria-pressed={hideNative} class="h-8 cursor-pointer rounded-md px-3 text-xs font-medium transition-colors {hideNative ? 'bg-tint-strong text-violet-light' : 'bg-panel text-muted hover:bg-card hover:text-text'}" onclick={() => (hideNative = !hideNative)} title="Native, C++ and kernel frames (libc, JVM stubs) are folded into the Java method that called them" type="button">
                             {hideNative ? "Native frames hidden" : "Hide native frames"}
                         </button>
-                        <button aria-pressed={perTick} class="h-8 cursor-pointer rounded-lg border px-3 text-[0.8125rem] transition-colors {perTick ? 'border-tint-line bg-tint-strong text-text' : 'border-line bg-card text-muted hover:text-text'}" onclick={() => (perTick = !perTick)} title="Show each call's cost per tick over {ticks.toLocaleString()} ticks, instead of its share of the thread" type="button">
+                        <button aria-pressed={perTick} class="h-8 cursor-pointer rounded-md px-3 text-xs font-medium transition-colors {perTick ? 'bg-tint-strong text-violet-light' : 'bg-panel text-muted hover:bg-card hover:text-text'}" onclick={() => (perTick = !perTick)} title="Show each call's cost per tick over {ticks.toLocaleString()} ticks, instead of its share of the thread" type="button">
                             {kind === "allocation" ? "Bytes per tick" : "ms per tick"}
                         </button>
                     </div>
@@ -189,18 +187,18 @@
 
             {#each sampled as source (source.index)}
                 {@const opened = openSources.has(source.index)}
-                <div class="scroll-mt-24 overflow-hidden rounded-2xl border border-line bg-panel/70" id="source-{source.index}">
-                    <button aria-expanded={opened} class="group flex w-full cursor-pointer flex-col gap-2 px-5 py-3.5 text-left transition-colors hover:bg-card" onclick={() => toggleSource(source.index)} type="button">
+                <div class="scroll-mt-24 overflow-hidden rounded-lg border border-line bg-panel" id="source-{source.index}">
+                    <button aria-expanded={opened} class="group flex w-full cursor-pointer flex-col gap-2 px-4 py-3 text-left transition-colors hover:bg-card" onclick={() => toggleSource(source.index)} type="button">
                         <span class="flex w-full items-baseline gap-x-3">
-                            <ChevronRight class="size-4 flex-none self-center text-faint transition-transform group-hover:text-muted {opened ? 'rotate-90' : ''}" />
+                            <span aria-hidden="true" class="icon-[mingcute--right-fill] size-4 flex-none self-center text-faint transition-transform group-hover:text-muted {opened ? 'rotate-90' : ''}"></span>
                             <span class="min-w-0 truncate font-semibold text-text"
                                 >{source.name}
-                                {#if source.version}<span class="font-normal text-faint">({version(source.version)})</span>{/if}</span
+                                {#if source.version}<span class="font-mono text-xs font-normal text-faint">({version(source.version)})</span>{/if}</span
                             >
                             <span class="ml-auto flex-none text-[0.8125rem] text-muted tabular-nums">{perTick ? amount(source.value, shares.total) : percent(source.value)} · {format(source.value)}</span>
                         </span>
-                        <span aria-hidden="true" class="ml-7 block h-1.5 overflow-hidden rounded-full bg-line">
-                            <span class="block h-full rounded-full bg-violet" style:width="{hottest ? (source.value / hottest) * 100 : 0}%"></span>
+                        <span aria-hidden="true" class="ml-7 block h-1.5 overflow-hidden rounded-xs bg-card">
+                            <span class="block h-full rounded-xs bg-violet" style:width="{hottest ? (source.value / hottest) * 100 : 0}%"></span>
                         </span>
                     </button>
 
@@ -220,7 +218,7 @@
                                                 <SourceTree {format} {hideNative} {kind} {perTick} {range} {samples} {ticks} source={source.index} of={groupTotal} threads={group.threads.map(({ thread }) => thread)} />
                                             </div>
                                             {#if many}
-                                                <p class="mt-2 px-2 text-xs tracking-wide text-faint uppercase">Each thread</p>
+                                                <p class="mt-2 px-2 text-xs font-medium tracking-wider text-faint uppercase">Each thread</p>
                                                 <ul class="flex flex-col gap-1 border-l border-line pl-2">
                                                     {#each group.threads as { thread, value } (thread)}
                                                         {@const threadKey = `${source.index}:${thread}`}
@@ -244,18 +242,18 @@
                     {/if}
                 </div>
             {:else}
-                <p class="rounded-2xl border border-line bg-panel/70 p-6 text-muted">None of the {word}s showed up in this profile{range ? " during this time range" : ""}</p>
+                <p class="rounded-lg border border-line bg-panel p-5 text-muted">None of the {word}s showed up in this profile{range ? " during this time range" : ""}</p>
             {/each}
 
             {#if unsampled.length}
-                <div class="rounded-2xl border border-line bg-panel/70 p-5">
+                <div class="rounded-lg border border-line bg-panel p-5">
                     <h4 class="font-semibold text-text">Other</h4>
                     <p class="mt-1 text-[0.8125rem] text-muted">These {word}s are installed, but didn't show up in this profile{range ? " during this time range" : ""}.</p>
-                    <ul class="mt-3 flex flex-wrap gap-2">
+                    <ul class="mt-3 flex flex-wrap gap-1.5">
                         {#each unsampled as source (source.index)}
-                            <li class="rounded-lg border border-line bg-card px-3 py-1 text-[0.8125rem] text-text">
+                            <li class="rounded-sm bg-card px-2.5 py-1 text-[0.8125rem] text-text">
                                 {source.name}
-                                {#if source.version}<span class="text-faint">({version(source.version)})</span>{/if}
+                                {#if source.version}<span class="font-mono text-xs text-faint">({version(source.version)})</span>{/if}
                             </li>
                         {/each}
                     </ul>
@@ -263,19 +261,19 @@
             {/if}
         </section>
     {:else}
-        <p class="rounded-2xl border border-line bg-panel/70 p-6 text-muted">This report doesn't list any {word}s</p>
+        <p class="rounded-lg border border-line bg-panel p-5 text-muted">This report doesn't list any {word}s</p>
     {/if}
 </div>
 
 {#snippet threadRow(name: string, value: number, of: number, expanded: boolean, onclick: () => void, count?: number, game?: boolean)}
-    <button aria-expanded={expanded} class="group flex w-full cursor-pointer items-center gap-3 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-card" {onclick} type="button">
-        <ChevronRight class="size-3.5 flex-none text-faint transition-transform group-hover:text-muted {expanded ? 'rotate-90' : ''}" />
+    <button aria-expanded={expanded} class="group flex w-full cursor-pointer items-center gap-3 rounded-md px-2 py-1.5 text-left transition-colors hover:bg-card" {onclick} type="button">
+        <span aria-hidden="true" class="icon-[mingcute--right-fill] size-4 flex-none text-faint transition-transform group-hover:text-muted {expanded ? 'rotate-90' : ''}"></span>
         <span class="min-w-0 truncate text-text">{name}</span>
-        {#if count}<span class="flex-none rounded-full bg-tint px-2 text-xs text-muted" title="{count} threads with this name, merged">×{count}</span>{/if}
-        {#if game}<span class="flex-none rounded-full bg-mint/15 px-2 text-xs text-mint">game</span>{/if}
+        {#if count}<span class="flex-none rounded-sm bg-raised px-1.5 py-0.5 text-xs text-muted tabular-nums" title="{count} threads with this name, merged">×{count}</span>{/if}
+        {#if game}<span class="flex-none rounded-sm bg-mint-bg px-1.5 py-0.5 text-xs font-medium text-mint">game</span>{/if}
         <span class="ml-auto flex-none text-[0.8125rem] text-muted tabular-nums" title="{format(value)} of this thread's {format(of)}">{perTick ? amount(value, of) : of ? `${amount(value, of)} of thread` : ""} · {format(value)}</span>
-        <span aria-hidden="true" class="h-1.5 w-20 flex-none overflow-hidden rounded-full bg-line">
-            <span class="block h-full rounded-full bg-magenta" style:width="{of ? (value / of) * 100 : 0}%"></span>
+        <span aria-hidden="true" class="h-1.5 w-20 flex-none overflow-hidden rounded-xs bg-card">
+            <span class="block h-full rounded-xs bg-magenta" style:width="{of ? (value / of) * 100 : 0}%"></span>
         </span>
     </button>
 {/snippet}

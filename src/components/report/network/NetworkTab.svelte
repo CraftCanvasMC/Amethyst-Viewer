@@ -47,44 +47,44 @@
     }
 </script>
 
-<div class="flex flex-col gap-8">
-    <h2 class="-mb-4 pl-1 text-2xl font-semibold tracking-tight">Network</h2>
+<div class="flex flex-col gap-6">
+    <h2 class="text-xl font-semibold tracking-tight text-text">Network</h2>
 
     {#if network.totals.count}
-        <dl class="flex flex-wrap gap-px overflow-hidden rounded-xl border border-line bg-line">
+        <dl class="flex flex-wrap gap-2">
             {#each stats as stat (stat.label)}
-                <div class="flex min-w-40 flex-1 flex-col-reverse gap-1 bg-panel px-4 py-3.5">
-                    <dt class="text-muted">{stat.label}</dt>
-                    <dd class="text-xl font-semibold tracking-tight text-violet-light">{stat.value}</dd>
+                <div class="flex min-w-44 flex-1 flex-col-reverse gap-1 rounded-lg border border-line bg-panel px-4 py-3.5">
+                    <dt class="text-xs text-muted">{stat.label}</dt>
+                    <dd class="text-xl font-semibold tracking-tight text-violet-light tabular-nums">{stat.value}</dd>
                 </div>
             {/each}
         </dl>
 
-        <section aria-label="Traffic over time" class="rounded-2xl border border-line bg-panel/70 p-6">
+        <section aria-label="Traffic over time" class="rounded-lg border border-line bg-panel p-5">
             <TrafficChart {durationMicros} onRange={(picked) => (range = picked)} {points} {range} />
         </section>
 
         <RangeNote bind:range text="Regions and packets below only count" />
 
-        <section aria-label="Regions" class="rounded-2xl border border-line bg-panel/70 p-6">
+        <section aria-label="Regions" class="rounded-lg border border-line bg-panel p-5">
             {#if regions.length}
                 <div class="max-h-80 overflow-auto">
                     <table class="w-full whitespace-nowrap">
-                        <thead class="sticky top-0 bg-panel text-[0.8125rem] text-muted">
+                        <thead class="sticky top-0 bg-panel text-xs font-medium tracking-wider text-faint uppercase">
                             <tr>
-                                <th class="pb-2 text-left font-normal">Region</th>
-                                <th class="pb-2 pl-4 text-right font-normal">Peak connections</th>
-                                <th class="pb-2 pl-4 text-right font-normal">Sent</th>
-                                <th class="pb-2 pl-4 text-right font-normal">Received</th>
+                                <th class="pb-2.5 text-left font-medium">Region</th>
+                                <th class="pb-2.5 pl-4 text-right font-medium">Peak connections</th>
+                                <th class="pb-2.5 pl-4 text-right font-medium">Sent</th>
+                                <th class="pb-2.5 pl-4 text-right font-medium">Received</th>
                             </tr>
                         </thead>
-                        <tbody>
+                        <tbody class="tabular-nums">
                             {#each regions as region (region.handle)}
-                                <tr class="border-t border-line">
+                                <tr class="border-t border-line transition-colors hover:bg-card">
                                     <td class="py-2"><RegionName handle={region.handle} timeline={report.sections.timeline} /></td>
-                                    <td class="py-2 pl-4 text-right">{region.connections}</td>
+                                    <td class="py-2 pl-4 text-right text-muted">{region.connections}</td>
                                     <td class="py-2 pl-4 text-right">{formatBytes(region.sent)}</td>
-                                    <td class="py-2 pl-4 text-right">{formatBytes(region.received)}</td>
+                                    <td class="py-2 pl-4 text-right text-muted">{formatBytes(region.received)}</td>
                                 </tr>
                             {/each}
                         </tbody>
@@ -95,11 +95,11 @@
             {/if}
         </section>
 
-        <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+        <div class="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
             <ClassShareList bar="bg-violet" empty="No packets were sent" format={count} shares={sent} title="Packets sent, by count" />
             <ClassShareList bar="bg-sky" empty="No packets were received" format={count} shares={received} title="Packets received, by count" />
         </div>
     {:else}
-        <p class="rounded-2xl border border-line bg-panel/70 p-6 text-muted">Nobody was connected while recording</p>
+        <p class="rounded-lg border border-line bg-panel p-5 text-muted">Nobody was connected while recording</p>
     {/if}
 </div>

@@ -163,9 +163,9 @@
     {/if}
 
     {#if hover}
-        <div class="pointer-events-none absolute top-0 rounded-lg border border-line-strong bg-card px-3 py-2" style={place(x(hover.time))}>
+        <div class="pointer-events-none absolute top-0 rounded-md border border-line-strong bg-raised px-3 py-2 text-[0.8125rem] tabular-nums" style={place(x(hover.time))}>
             {@render tooltip(hover)}
-            <p class="text-faint">at {(hover.time / 1_000_000).toFixed(1)}s</p>
+            <p class="text-xs text-faint">at {(hover.time / 1_000_000).toFixed(1)}s</p>
         </div>
     {/if}
 </div>

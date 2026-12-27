@@ -171,7 +171,7 @@
 <div bind:clientWidth={width} class="relative">
     {#if width > 0 && points.length}
         {#each rows as { line, y, height: h } (line?.id ?? "events")}
-            <span class="pointer-events-none absolute left-0 -translate-y-1/2 border-b-2 pb-0.5 text-[0.8125rem] font-medium {line?.text ?? 'border-violet-light text-violet-light'}" style:top="{y + h / 2}px">{line?.label ?? "Changes"}</span>
+            <span class="pointer-events-none absolute left-0 -translate-y-1/2 border-l-2 pl-2 text-[0.8125rem] font-medium {line?.text ?? 'border-violet-light text-violet-light'}" style:top="{y + h / 2}px">{line?.label ?? "Changes"}</span>
         {/each}
     {/if}
     {#if width > 0 && points.length}
@@ -226,12 +226,12 @@
     {#if width > 0 && points.length}
         {#each segments as segment, i (i)}
             {@const active = segment.handle === focused}
-            <button aria-label="{active ? 'Show every region here' : 'Only show this region'}{segmentLabel ? `, ${segmentLabel(segment.handle)}` : ''}" aria-pressed={active} class="absolute top-2 size-4 -translate-x-1/2 cursor-pointer rounded-full border-2 transition-all hover:scale-125 {active ? 'border-text bg-sky shadow-[0_0_0_4px] shadow-sky/30' : focused === undefined ? 'border-sky bg-sky/70' : 'border-sky/50 bg-sky/20'}" onclick={() => onFocus?.(active ? undefined : segment.handle)} style:left="{x((segment.from + segment.to) / 2)}px" title={segmentLabel?.(segment.handle)} type="button"></button>
+            <button aria-label="{active ? 'Show every region here' : 'Only show this region'}{segmentLabel ? `, ${segmentLabel(segment.handle)}` : ''}" aria-pressed={active} class="absolute top-2 size-3.5 -translate-x-1/2 cursor-pointer rounded-full border-2 transition-colors {active ? 'border-text bg-sky' : focused === undefined ? 'border-sky bg-sky' : 'border-line-strong bg-card hover:border-sky'}" onclick={() => onFocus?.(active ? undefined : segment.handle)} style:left="{x((segment.from + segment.to) / 2)}px" title={segmentLabel?.(segment.handle)} type="button"></button>
         {/each}
     {/if}
 
     {#if hover}
-        <div class="pointer-events-none absolute top-0 z-20 min-w-44 rounded-lg border border-line-strong bg-card px-3 py-2 text-[0.8125rem] shadow-lg shadow-black/40" style={place(x(hover.time + step / 2))}>
+        <div class="pointer-events-none absolute top-0 z-20 min-w-44 rounded-md border border-line-strong bg-raised px-3 py-2 text-[0.8125rem]" style={place(x(hover.time + step / 2))}>
             <p class="mb-1 text-faint">{formatDuration(hover.time / 1000)} - {formatDuration((hover.time + step) / 1000)}</p>
             {#each lines as line (line.id)}
                 {@const value = line.value(hover)}

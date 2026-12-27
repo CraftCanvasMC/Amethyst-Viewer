@@ -16,6 +16,6 @@
 {#each dumps as dump (dump.title)}
     <section class="flex flex-col gap-2">
         <h3 class="font-mono text-xs text-muted">{dump.title}</h3>
-        <pre class="overflow-auto rounded-lg border border-line bg-panel/70 p-3 font-mono text-xs">{dump.text}</pre>
+        <pre class="overflow-auto rounded-lg border border-line bg-panel p-3 font-mono text-xs">{dump.text}</pre>
     </section>
 {/each}

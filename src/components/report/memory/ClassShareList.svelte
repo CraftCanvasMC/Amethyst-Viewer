@@ -22,11 +22,11 @@
     }
 </script>
 
-<section aria-label={title} class="rounded-2xl border border-line bg-panel/70 p-6">
-    <h3 class="mb-4 flex flex-wrap justify-between gap-x-4 text-[0.8125rem] text-muted">
+<section aria-label={title} class="rounded-lg border border-line bg-panel p-5">
+    <h3 class="mb-4 flex flex-wrap justify-between gap-x-4 text-xs font-medium tracking-wider text-faint uppercase">
         <span>{title}</span>
         {#if shares?.total}
-            <span>{format(shares.total)} in total</span>
+            <span class="font-normal tracking-normal text-muted normal-case tabular-nums">{format(shares.total)} in total</span>
         {/if}
     </h3>
     {#if shares?.classes.length}
@@ -39,10 +39,10 @@
                             <span class="truncate text-faint">{name.pkg}</span>
                             <span class="max-w-full flex-none truncate text-text">{name.simple}</span>
                         </span>
-                        <span class="flex-none text-muted">{percent(entry.value / shares.total)} · {format(entry.value)}</span>
+                        <span class="flex-none text-[0.8125rem] text-muted tabular-nums">{percent(entry.value / shares.total)} · {format(entry.value)}</span>
                     </p>
-                    <div class="h-2 overflow-hidden rounded-full bg-line">
-                        <div class="h-full rounded-full {bar}" style:width="{(entry.value / shares.classes[0].value) * 100}%"></div>
+                    <div class="h-1.5 overflow-hidden rounded-xs bg-card">
+                        <div class="h-full rounded-xs {bar}" style:width="{(entry.value / shares.classes[0].value) * 100}%"></div>
                     </div>
                 </li>
             {/each}

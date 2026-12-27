@@ -5,7 +5,6 @@
     import { hotPath, SMALLEST_SHARE, treeRows } from "@/lib/analysis/tree-rows";
     import { heat } from "@/lib/heat";
     import type { Samples } from "@/lib/report/sections/samples";
-    import ChevronRight from "@lucide/svelte/icons/chevron-right";
 
     interface Props {
         samples: Samples;
@@ -62,19 +61,19 @@
             {@const other = leftSource(node)}
             {@const parentOther = tree.parent[node] === ROOT ? undefined : leftSource(tree.parent[node])}
             <li>
-                <button aria-expanded={leaf ? undefined : open.has(node)} class="group flex w-full items-center gap-3 rounded-md px-2 text-left transition-colors hover:bg-tint-strong {leaf ? '' : 'cursor-pointer'}" onclick={() => !leaf && toggle(node)} title="{raw}&#10;{format(tree.totals[node])} total, {format(tree.selfs[node])} self" type="button">
+                <button aria-expanded={leaf ? undefined : open.has(node)} class="group flex w-full items-center gap-3 rounded-sm px-2 text-left transition-colors hover:bg-card {leaf ? '' : 'cursor-pointer'}" onclick={() => !leaf && toggle(node)} title="{raw}&#10;{format(tree.totals[node])} total, {format(tree.selfs[node])} self" type="button">
                     <span class="{perTick ? 'w-20' : 'w-14'} py-0.5 text-right font-medium tabular-nums" style:color={heat(part)}>{amount(tree.totals[node])}</span>
                     <span class="w-18 flex-none text-right text-faint tabular-nums">{format(tree.totals[node])}</span>
                     <span class="flex items-center self-stretch">
                         {#if depth}
                             <span aria-hidden="true" class="flex-none self-stretch" style:background={TREE_GUIDES} style:background-position="{TREE_STEP / 2}rem 0" style:width="{depth * TREE_STEP}rem"></span>
                         {/if}
-                        <ChevronRight class="mr-1 size-3.5 flex-none text-faint transition-transform group-hover:text-muted {leaf ? 'invisible' : open.has(node) ? 'rotate-90' : ''}" />
+                        <span aria-hidden="true" class="icon-[mingcute--right-fill] mr-1 size-4 flex-none text-faint transition-transform group-hover:text-muted {leaf ? 'invisible' : open.has(node) ? 'rotate-90' : ''}"></span>
                         <span class="py-0.5">
-                            <span class="text-faint/70">{pkg}</span>{#if type}<span class="text-text">{type}</span>{#if lambda !== "wrapper"}<span class="text-faint">.</span>{/if}{/if}{#if lambda === "wrapper"}<span class="mx-1 rounded-sm bg-magenta/15 px-1 font-sans text-xs text-magenta" title="Lambda: the generated class that runs it">λ</span>{/if}<span class="text-violet-light">{method}</span>{#if lambda === "body"}<span class="ml-1 rounded-sm bg-magenta/15 px-1 font-sans text-xs text-magenta" title="Lambda body inside this method">λ</span>{/if}
+                            <span class="text-faint">{pkg}</span>{#if type}<span class="text-text">{type}</span>{#if lambda !== "wrapper"}<span class="text-faint">.</span>{/if}{/if}{#if lambda === "wrapper"}<span class="mx-1 rounded-xs bg-magenta-bg px-1 font-sans text-xs text-magenta" title="Lambda: the generated class that runs it">λ</span>{/if}<span class="text-violet-light">{method}</span>{#if lambda === "body"}<span class="ml-1 rounded-xs bg-magenta-bg px-1 font-sans text-xs text-magenta" title="Lambda body inside this method">λ</span>{/if}
                         </span>
                         {#if other && other !== parentOther}
-                            <span class="ml-2 rounded-full bg-orange/15 px-2 font-sans text-xs text-orange">{other}</span>
+                            <span class="ml-2 rounded-sm bg-orange-bg px-2 py-0.5 font-sans text-xs font-medium text-orange">{other}</span>
                         {/if}
                     </span>
                 </button>
