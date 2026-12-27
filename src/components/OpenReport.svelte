@@ -1,9 +1,5 @@
 <script lang="ts">
     import { loadReport, type ParsedReport } from "@/lib/report/report";
-    import CircleExclamationPoint from "@lucide/svelte/icons/circle-exclamation-point";
-    import ShieldCheck from "@lucide/svelte/icons/shield-check";
-    import Upload from "@lucide/svelte/icons/upload";
-    import Backdrop from "./layout/Backdrop.svelte";
     import SiteHeader from "./layout/SiteHeader.svelte";
 
     interface Props {
@@ -13,6 +9,17 @@
     let { onLoaded }: Props = $props();
 
     type View = { kind: "idle" } | { kind: "loading"; name: string } | { kind: "error"; name: string; message: string };
+
+    const sections = [
+        { icon: "icon-[mingcute--information-fill]", tone: "text-sky", label: "System Info", text: "CPU, memory, disk, OS, JVM flags, and recording settings." },
+        { icon: "icon-[mingcute--sitemap-fill]", tone: "text-violet-light", label: "Call Tree", text: "Wall, CPU, allocation, and lock stacks with a flame graph." },
+        { icon: "icon-[mingcute--map-pin-fill]", tone: "text-mint", label: "Regions", text: "Per-region TPS, tick percentiles, timelines, and block lookup." },
+        { icon: "icon-[mingcute--memory-stick-fill]", tone: "text-violet-light", label: "Memory & GC", text: "Heap usage over time, memory pools, and GC pause history." },
+        { icon: "icon-[mingcute--chart-network-fill]", tone: "text-sky", label: "Network", text: "Bandwidth over time, per-region traffic, and top packet counts." },
+        { icon: "icon-[mingcute--plugin-2-fill]", tone: "text-orange", label: "Plugins & Mods", text: "Time and allocation shares broken down by source and thread." },
+        { icon: "icon-[mingcute--chip-fill]", tone: "text-amber", label: "Threads", text: "Tick vs. task utilization and per-thread call trees." },
+        { icon: "icon-[mingcute--file-code-fill]", tone: "text-magenta", label: "Configs", text: "Searchable tree view of packaged server configuration files." },
+    ];
 
     let view = $state<View>({ kind: "idle" });
     let dragging = $state(false);
@@ -61,54 +68,65 @@
     <title>Amethyst Viewer</title>
 </svelte:head>
 
-<Backdrop />
 <SiteHeader />
 
-<main class="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
-    <section class="flex max-w-3xl flex-col gap-4">
-        <span class="inline-flex items-center gap-2 self-start rounded-full border border-tint-line bg-tint/60 px-3 py-1 text-xs font-medium tracking-[0.2em] text-violet-light uppercase">
-            <img alt="" class="h-4 w-auto" height="128" src="/crystal.png" width="51" />
-            Amethyst viewer
-        </span>
-        <h1 class="text-5xl font-semibold tracking-tight sm:text-6xl">Open a profile</h1>
-        <p class="max-w-2xl text-lg/8 text-muted">
-            Grab a <code class="font-mono text-text">.report</code> file from
-            <code class="font-mono text-text">profiles/</code> in your server folder and drop it in to see what's lagging your server
+<main class="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-10 sm:px-6 lg:px-8 lg:py-12">
+    <section class="flex max-w-2xl flex-col gap-2.5">
+        <p class="font-mono text-xs font-medium tracking-[0.12em] text-violet-light uppercase">Amethyst Profiler Viewer</p>
+        <h1 class="text-3xl font-semibold tracking-tight text-text sm:text-4xl">Open a profile</h1>
+        <p class="text-[0.9375rem]/relaxed text-muted">
+            Grab a <code class="rounded-sm bg-card px-1.5 py-0.5 font-mono text-[0.875em] text-text">.report</code> file from
+            <code class="rounded-sm bg-card px-1.5 py-0.5 font-mono text-[0.875em] text-text">profiles/</code> in your server folder and drop it in to inspect what is slowing down your server.
         </p>
     </section>
 
-    <div class="flex flex-col gap-5 rounded-2xl border border-line bg-panel/80 p-5 backdrop-blur-sm sm:p-6">
-        <label aria-busy={view.kind === "loading"} class="relative flex min-h-100 flex-1 cursor-pointer flex-col items-center justify-center gap-4 rounded-xl border-[1.5px] border-dashed p-8 text-center transition-colors hover:bg-tint-strong has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-violet-light {dragging ? 'border-magenta bg-tint-strong' : 'border-violet bg-tint/70'}" class:pointer-events-none={view.kind === "loading"} ondragleave={onDragLeave} ondragover={onDragOver} ondrop={onDrop}>
+    <div class="flex flex-col gap-3">
+        <label aria-busy={view.kind === "loading"} class="relative flex min-h-60 cursor-pointer flex-col items-center justify-center gap-3.5 rounded-lg border border-dashed p-8 text-center transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-violet-light {dragging ? 'border-violet bg-tint' : 'border-line-strong bg-panel hover:bg-card'}" class:pointer-events-none={view.kind === "loading"} ondragleave={onDragLeave} ondragover={onDragOver} ondrop={onDrop}>
             {#if view.kind === "loading"}
-                <span aria-hidden="true" class="size-14 animate-spin rounded-full border-2 border-tint-line border-t-violet-light"></span>
-                <span class="text-xl font-semibold">Reading report…</span>
-                <span class="font-mono text-sm text-muted">{view.name}</span>
+                <span aria-hidden="true" class="size-11 animate-spin rounded-full border-2 border-line-strong border-t-violet"></span>
+                <span class="text-lg font-semibold tracking-tight text-text">Reading report…</span>
+                <span class="font-mono text-xs text-muted">{view.name}</span>
             {:else}
-                <span class="flex size-16 items-center justify-center rounded-2xl border border-tint-line bg-ground/40">
-                    <Upload class="size-8 text-violet-light" strokeWidth={1.6} />
-                </span>
-                <span class="text-xl font-semibold">
-                    {dragging ? "Drop it to open" : "Drop a report in here"}
-                </span>
-                <span class="text-base text-muted">or</span>
-                <span class="inline-flex min-h-12 items-center rounded-lg bg-violet px-6 text-base font-semibold text-ground shadow-[0_8px_30px_-8px] shadow-violet/60">Choose a file</span>
+                <span aria-hidden="true" class="icon-[mingcute--file-upload-fill] size-12 text-violet-light"></span>
+                <div class="flex flex-col gap-1">
+                    <span class="text-lg font-semibold tracking-tight text-text">
+                        {dragging ? "Drop file to open" : "Drop a .report file here"}
+                    </span>
+                    <span class="text-sm text-muted">or select one from your computer</span>
+                </div>
+                <span class="mt-1 inline-flex h-10 items-center rounded-md bg-violet px-5 text-sm font-semibold text-ground transition-colors hover:bg-violet-hover">Choose a file</span>
             {/if}
             <input accept=".report" class="sr-only" disabled={view.kind === "loading"} onchange={onPick} type="file" />
         </label>
 
         {#if view.kind === "error"}
-            <div role="alert" class="flex items-start gap-2.5 rounded-xl border border-danger-line bg-danger-bg px-4 py-3.5 text-[0.9375rem] text-danger-text">
-                <CircleExclamationPoint class="mt-0.5 size-4.5 flex-none text-danger" />
+            <div role="alert" class="flex items-start gap-2.5 rounded-lg bg-danger-bg px-4 py-3 text-sm text-danger-text">
+                <span aria-hidden="true" class="icon-[mingcute--alert-fill] mt-0.5 size-4 flex-none text-danger"></span>
                 <div>
-                    <b class="text-danger-strong">{view.message}</b><br />
-                    <span class="font-mono text-sm">{view.name}</span>
+                    <b class="font-semibold text-danger-strong">{view.message}</b><br />
+                    <span class="font-mono text-xs">{view.name}</span>
                 </div>
             </div>
         {/if}
 
-        <p class="flex items-center gap-2 text-muted">
-            <ShieldCheck class="size-4 flex-none text-violet-light" />
+        <p class="flex items-center gap-2 text-xs text-faint">
+            <span aria-hidden="true" class="icon-[mingcute--safety-certificate-fill] size-4 flex-none text-violet-light"></span>
             Everything stays in your browser, the report never gets uploaded anywhere
         </p>
     </div>
+
+    <section aria-label="What is inside a report" class="flex flex-col gap-3">
+        <h2 class="text-xs font-medium tracking-wider text-faint uppercase">What's inside a report</h2>
+        <ul class="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+            {#each sections as item (item.label)}
+                <li class="flex flex-col gap-2.5 rounded-lg border border-line bg-panel p-4">
+                    <span aria-hidden="true" class="{item.icon} size-7 {item.tone}"></span>
+                    <div class="flex flex-col gap-1">
+                        <span class="font-semibold text-text">{item.label}</span>
+                        <p class="text-xs/relaxed text-muted">{item.text}</p>
+                    </div>
+                </li>
+            {/each}
+        </ul>
+    </section>
 </main>

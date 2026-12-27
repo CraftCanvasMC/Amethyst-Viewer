@@ -15,10 +15,10 @@
     const current = $derived(tabs.find((tab) => tab.id === active));
 </script>
 
-<nav aria-label="Report" class="hidden border-b border-line lg:flex">
+<nav aria-label="Report" class="hidden items-center gap-1 rounded-lg border border-line bg-panel p-1 lg:flex">
     {#each tabs as tab (tab.id)}
-        <button aria-current={tab.id === active ? "page" : undefined} class="-mb-px flex h-11 flex-none cursor-pointer items-center gap-2 border-b-2 px-4 whitespace-nowrap transition-colors {tab.id === active ? 'border-magenta text-text' : 'border-transparent text-muted hover:text-text'}" onclick={() => onSelect(tab.id)} type="button">
-            <tab.icon class="size-4 {tab.id === active ? 'text-magenta' : ''}" />
+        <button aria-current={tab.id === active ? "page" : undefined} class="flex h-9 flex-none cursor-pointer items-center gap-2 rounded-md px-3.5 text-sm font-medium whitespace-nowrap transition-colors {tab.id === active ? 'bg-violet text-ground' : 'text-muted hover:bg-card hover:text-text'}" onclick={() => onSelect(tab.id)} type="button">
+            <span aria-hidden="true" class="{tab.icon} size-4 {tab.id === active ? 'text-ground' : 'text-faint'}"></span>
             {name(tab)}
         </button>
     {/each}
@@ -27,7 +27,7 @@
 <nav aria-label="Report" class="lg:hidden">
     <Select class="w-full" label="Report section" onChange={onSelect} options={tabs.map((tab) => ({ value: tab.id, label: name(tab) }))} value={active}>
         {#snippet icon()}
-            {#if current}<current.icon class="size-4 flex-none text-magenta" />{/if}
+            {#if current}<span aria-hidden="true" class="{current.icon} size-4 flex-none text-violet-light"></span>{/if}
         {/snippet}
     </Select>
 </nav>
