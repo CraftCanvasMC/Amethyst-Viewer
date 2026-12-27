@@ -101,7 +101,7 @@
 <div class="flex flex-col gap-6">
     <div class="flex flex-wrap items-center justify-between gap-x-5 gap-y-3">
         <h2 class="text-xl font-semibold tracking-tight text-text capitalize">{word}s</h2>
-        {#if sampled.length}
+        {#if installed.length && kinds.some(({ id }) => samples[id].enabled)}
             <div aria-label="Samples to show" class="flex rounded-md border border-line bg-panel p-0.5 text-[0.8125rem]" role="group">
                 {#each kinds.filter(({ id }) => samples[id].enabled) as { id, label } (id)}
                     <button aria-pressed={id === kind} class="cursor-pointer rounded-sm px-3 py-1 font-medium transition-colors {id === kind ? 'bg-violet text-ground' : 'text-muted hover:text-text'}" onclick={() => (kind = id)} type="button">{label}</button>
