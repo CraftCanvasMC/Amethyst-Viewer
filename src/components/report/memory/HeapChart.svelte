@@ -193,22 +193,24 @@
     }}
 />
 
-<div class="mb-4 flex flex-wrap items-center justify-between gap-x-5 gap-y-3">
-    <div class="flex flex-wrap gap-x-5 gap-y-1 text-[0.8125rem] text-muted">
-        <span class="flex items-center gap-2"><span class="size-2.5 rounded-[3px] bg-violet"></span>{view} used</span>
-        <span class="flex items-center gap-2"><span class="w-4 border-t-2 border-dashed border-muted"></span>Committed</span>
-        {#if max !== undefined}
-            <span class="flex items-center gap-2"><span class="w-4 border-t-2 border-dotted border-magenta"></span>Max {formatBytes(max)}{shownMax === undefined ? ", way above the chart" : ""}</span>
-        {/if}
-        {#if events.length}
-            <span class="flex items-center gap-2"><span class="h-3 w-0.5 rounded-full bg-sky"></span>GC run, click one to find it below</span>
-        {/if}
-        <span class="text-faint">Drag across the chart to pick a time range</span>
+<div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+    <div class="flex min-w-0 flex-1 flex-col gap-1 text-[0.8125rem] text-muted">
+        <div class="flex flex-wrap gap-x-5 gap-y-1">
+            <span class="flex items-center gap-2"><span class="size-2.5 rounded-xs bg-violet"></span>{view} used</span>
+            <span class="flex items-center gap-2"><span class="w-4 border-t-2 border-dashed border-muted"></span>Committed</span>
+            {#if max !== undefined}
+                <span class="flex items-center gap-2"><span class="w-4 border-t-2 border-dotted border-magenta"></span>Max {formatBytes(max)}{shownMax === undefined ? ", way above the chart" : ""}</span>
+            {/if}
+            {#if events.length}
+                <span class="flex items-center gap-2"><span class="h-3 w-0.5 rounded-full bg-sky"></span>GC run, click one to find it below</span>
+            {/if}
+        </div>
+        <p class="text-xs text-faint">Drag across the chart to pick a time range</p>
     </div>
     {#if groups.length}
-        <div aria-label="Memory to show" class="flex rounded-lg border border-line bg-card p-0.5 text-[0.8125rem]" role="group">
+        <div aria-label="Memory to show" class="flex max-w-full flex-none flex-wrap self-start rounded-md border border-line bg-card p-0.5 text-[0.8125rem]" role="group">
             {#each ["Heap", ...groups.map((group) => group.label)] as label (label)}
-                <button aria-pressed={label === view} class="cursor-pointer rounded-md px-3 py-1 transition-colors {label === view ? 'bg-tint-strong text-text' : 'text-muted hover:text-text'}" onclick={() => (view = label)} type="button">{label}</button>
+                <button aria-pressed={label === view} class="cursor-pointer rounded-sm px-3 py-1 font-medium whitespace-nowrap transition-colors {label === view ? 'bg-violet text-ground' : 'text-muted hover:text-text'}" onclick={() => (view = label)} type="button">{label}</button>
             {/each}
         </div>
     {/if}
@@ -251,24 +253,24 @@
     {/if}
 
     {#if listed}
-        <div bind:this={picker} class="absolute top-2 z-20 flex max-h-72 min-w-64 flex-col gap-0.5 overflow-y-auto rounded-lg border border-sky/40 bg-card p-2 shadow-lg shadow-black/40 {pickedGc ? '' : 'pointer-events-none'}" style={place(middle(listed))}>
-            <p class="px-2 pt-1 pb-1.5 text-[0.8125rem] text-muted">{listed.length > 1 ? `${listed.length} GC runs this close, ${pickedGc ? "pick one" : "click to pick one"}` : "Click to find it below"}</p>
+        <div bind:this={picker} class="absolute top-2 z-20 flex max-h-72 min-w-64 flex-col gap-0.5 overflow-y-auto rounded-md border border-line-strong bg-raised p-1.5 {pickedGc ? '' : 'pointer-events-none'}" style={place(middle(listed))}>
+            <p class="px-2 pt-1 pb-1.5 text-xs text-muted">{listed.length > 1 ? `${listed.length} GC runs this close, ${pickedGc ? "pick one" : "click to pick one"}` : "Click to find it below"}</p>
             {#each pickedGc ? listed : listed.slice(0, 6) as index (index)}
                 {@const event = events[index]}
-                <button class="flex cursor-pointer items-center justify-between gap-4 rounded-md px-2 py-1.5 text-left text-[0.8125rem] transition-colors hover:bg-tint-strong {index === selectedGc ? 'bg-tint' : ''}" onclick={() => choose(index)} tabindex={pickedGc ? undefined : -1} type="button">
-                    <span class="font-mono text-text">{formatClock(event.startMicros, true)}</span>
+                <button class="flex cursor-pointer items-center justify-between gap-4 rounded-sm px-2 py-1.5 text-left text-[0.8125rem] transition-colors hover:bg-tint-strong {index === selectedGc ? 'bg-tint' : ''}" onclick={() => choose(index)} tabindex={pickedGc ? undefined : -1} type="button">
+                    <span class="font-mono text-text tabular-nums">{formatClock(event.startMicros, true)}</span>
                     <span class="text-faint">{event.name}, {Math.round(event.durationMicros / 1000)} ms</span>
-                    <span class="text-sky">{formatBytes(Math.max(0, event.freed))}</span>
+                    <span class="text-sky tabular-nums">{formatBytes(Math.max(0, event.freed))}</span>
                 </button>
             {/each}
             {#if !pickedGc && listed.length > 6}
-                <p class="px-2 text-[0.8125rem] text-faint">and {listed.length - 6} more</p>
+                <p class="px-2 text-xs text-faint">and {listed.length - 6} more</p>
             {/if}
         </div>
     {:else if hover}
-        <div class="pointer-events-none absolute top-0 rounded-lg border border-line-strong bg-card px-3 py-2" style={place(x(hover.time))}>
+        <div class="pointer-events-none absolute top-0 rounded-md border border-line-strong bg-raised px-3 py-2 text-[0.8125rem] tabular-nums" style={place(x(hover.time))}>
             <p class="font-semibold text-text">{formatBytes(hover.used)} used</p>
-            <p class="text-faint">at {(hover.time / 1_000_000).toFixed(1)}s</p>
+            <p class="text-xs text-faint">at {(hover.time / 1_000_000).toFixed(1)}s</p>
         </div>
     {/if}
 </div>

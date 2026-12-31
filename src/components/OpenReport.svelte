@@ -1,9 +1,6 @@
 <script lang="ts">
     import { loadReport, type ParsedReport } from "@/lib/report/report";
-    import CircleExclamationPoint from "@lucide/svelte/icons/circle-exclamation-point";
-    import ShieldCheck from "@lucide/svelte/icons/shield-check";
-    import Upload from "@lucide/svelte/icons/upload";
-    import Backdrop from "./layout/Backdrop.svelte";
+    import { links } from "./layout/links";
     import SiteHeader from "./layout/SiteHeader.svelte";
 
     interface Props {
@@ -13,6 +10,13 @@
     let { onLoaded }: Props = $props();
 
     type View = { kind: "idle" } | { kind: "loading"; name: string } | { kind: "error"; name: string; message: string };
+
+    const features = [
+        { icon: "icon-[mingcute--sitemap-fill]", tone: "text-violet-light", title: "Profiler & Flame Graph", text: "Diagnose lag with wall, CPU, allocation, and lock call trees plus an interactive flame graph." },
+        { icon: "icon-[mingcute--map-pin-fill]", tone: "text-mint", title: "Regions & Threads", text: "Inspect per-region TPS, tick percentiles, timelines, block lookups, and thread utilization." },
+        { icon: "icon-[mingcute--memory-stick-fill]", tone: "text-sky", title: "Memory & GC", text: "Track heap usage over time, memory pools, garbage collection pauses, and top allocating classes." },
+        { icon: "icon-[mingcute--plugin-2-fill]", tone: "text-orange", title: "Network, Plugins & Configs", text: "Review traffic and packet counts, attribute load by plugin or mod, and search packaged configs." },
+    ];
 
     let view = $state<View>({ kind: "idle" });
     let dragging = $state(false);
@@ -61,54 +65,73 @@
     <title>Amethyst Viewer</title>
 </svelte:head>
 
-<Backdrop />
 <SiteHeader />
 
-<main class="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
-    <section class="flex max-w-3xl flex-col gap-4">
-        <span class="inline-flex items-center gap-2 self-start rounded-full border border-tint-line bg-tint/60 px-3 py-1 text-xs font-medium tracking-[0.2em] text-violet-light uppercase">
-            <img alt="" class="h-4 w-auto" height="128" src="/crystal.png" width="51" />
-            Amethyst viewer
-        </span>
-        <h1 class="text-5xl font-semibold tracking-tight sm:text-6xl">Open a profile</h1>
-        <p class="max-w-2xl text-lg/8 text-muted">
-            Grab a <code class="font-mono text-text">.report</code> file from
-            <code class="font-mono text-text">profiles/</code> in your server folder and drop it in to see what's lagging your server
+<main class="mx-auto flex w-full max-w-5xl flex-col gap-7 px-4 py-10 sm:px-6 lg:px-8 lg:py-12">
+    <section class="flex max-w-2xl flex-col gap-2">
+        <h1 class="text-3xl font-semibold tracking-tight text-text sm:text-4xl">Open a profile</h1>
+        <p class="text-[0.9375rem]/relaxed text-muted">
+            Grab a <code class="rounded-sm bg-card px-1.5 py-0.5 font-mono text-[0.875em] text-text">.report</code> file from
+            <code class="rounded-sm bg-card px-1.5 py-0.5 font-mono text-[0.875em] text-text">profiles/</code> in your server folder and drop it in to see what's lagging your server.
         </p>
     </section>
 
-    <div class="flex flex-col gap-5 rounded-2xl border border-line bg-panel/80 p-5 backdrop-blur-sm sm:p-6">
-        <label aria-busy={view.kind === "loading"} class="relative flex min-h-100 flex-1 cursor-pointer flex-col items-center justify-center gap-4 rounded-xl border-[1.5px] border-dashed p-8 text-center transition-colors hover:bg-tint-strong has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-violet-light {dragging ? 'border-magenta bg-tint-strong' : 'border-violet bg-tint/70'}" class:pointer-events-none={view.kind === "loading"} ondragleave={onDragLeave} ondragover={onDragOver} ondrop={onDrop}>
+    <section aria-label="Open a profile" class="flex flex-col gap-3">
+        <label aria-busy={view.kind === "loading"} class="relative flex min-h-52 cursor-pointer flex-col items-center justify-center gap-3 rounded-lg border border-dashed p-7 text-center transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-violet-light {dragging ? 'border-violet bg-tint' : 'border-line-strong bg-panel hover:bg-card'}" class:pointer-events-none={view.kind === "loading"} ondragleave={onDragLeave} ondragover={onDragOver} ondrop={onDrop}>
             {#if view.kind === "loading"}
-                <span aria-hidden="true" class="size-14 animate-spin rounded-full border-2 border-tint-line border-t-violet-light"></span>
-                <span class="text-xl font-semibold">Reading report…</span>
-                <span class="font-mono text-sm text-muted">{view.name}</span>
+                <span aria-hidden="true" class="size-10 animate-spin rounded-full border-2 border-line-strong border-t-violet"></span>
+                <span class="text-base font-semibold tracking-tight text-text">Reading report…</span>
+                <span class="font-mono text-xs text-muted">{view.name}</span>
             {:else}
-                <span class="flex size-16 items-center justify-center rounded-2xl border border-tint-line bg-ground/40">
-                    <Upload class="size-8 text-violet-light" strokeWidth={1.6} />
-                </span>
-                <span class="text-xl font-semibold">
-                    {dragging ? "Drop it to open" : "Drop a report in here"}
-                </span>
-                <span class="text-base text-muted">or</span>
-                <span class="inline-flex min-h-12 items-center rounded-lg bg-violet px-6 text-base font-semibold text-ground shadow-[0_8px_30px_-8px] shadow-violet/60">Choose a file</span>
+                <span aria-hidden="true" class="icon-[mingcute--file-upload-fill] size-10 text-violet-light"></span>
+                <div class="flex flex-col gap-0.5">
+                    <span class="text-base font-semibold tracking-tight text-text">
+                        {dragging ? "Drop file to open" : "Drop a .report file here"}
+                    </span>
+                    <span class="text-[0.8125rem] text-muted">or select one from your computer</span>
+                </div>
+                <span class="mt-1 inline-flex h-9 items-center rounded-md bg-violet px-4.5 text-sm font-semibold text-ground transition-colors hover:bg-violet-hover">Choose a file</span>
             {/if}
             <input accept=".report" class="sr-only" disabled={view.kind === "loading"} onchange={onPick} type="file" />
         </label>
 
         {#if view.kind === "error"}
-            <div role="alert" class="flex items-start gap-2.5 rounded-xl border border-danger-line bg-danger-bg px-4 py-3.5 text-[0.9375rem] text-danger-text">
-                <CircleExclamationPoint class="mt-0.5 size-4.5 flex-none text-danger" />
+            <div role="alert" class="flex items-start gap-2.5 rounded-lg bg-danger-bg px-4 py-3 text-sm text-danger-text">
+                <span aria-hidden="true" class="icon-[mingcute--alert-fill] mt-0.5 size-4 flex-none text-danger"></span>
                 <div>
-                    <b class="text-danger-strong">{view.message}</b><br />
-                    <span class="font-mono text-sm">{view.name}</span>
+                    <b class="font-semibold text-danger-strong">{view.message}</b><br />
+                    <span class="font-mono text-xs">{view.name}</span>
                 </div>
             </div>
         {/if}
 
-        <p class="flex items-center gap-2 text-muted">
-            <ShieldCheck class="size-4 flex-none text-violet-light" />
+        <p class="flex items-center gap-2 text-xs text-faint">
+            <span aria-hidden="true" class="icon-[mingcute--safety-certificate-fill] size-4 flex-none text-violet-light"></span>
             Everything stays in your browser, the report never gets uploaded anywhere
         </p>
-    </div>
+    </section>
+
+    <section aria-label="Features">
+        <ul class="grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-2">
+            {#each features as feature (feature.title)}
+                <li class="flex items-center gap-4">
+                    <span aria-hidden="true" class="{feature.icon} size-11 flex-none {feature.tone}"></span>
+                    <div class="flex flex-col gap-1">
+                        <h2 class="font-semibold text-text">{feature.title}</h2>
+                        <p class="text-[0.8125rem]/relaxed text-muted">{feature.text}</p>
+                    </div>
+                </li>
+            {/each}
+        </ul>
+    </section>
+
+    <footer class="flex flex-col gap-1 border-t border-line pt-5 text-center text-xs/relaxed text-faint">
+        <p>
+            <a class="text-muted underline decoration-line-strong underline-offset-3 transition-colors hover:text-text" href={links.amethystGithub} rel="noopener" target="_blank">Amethyst</a>
+            and
+            <a class="text-muted underline decoration-line-strong underline-offset-3 transition-colors hover:text-text" href={links.github} rel="noopener" target="_blank">Amethyst Viewer</a>
+            are open source and available on GitHub.
+        </p>
+        <p>Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</p>
+    </footer>
 </main>

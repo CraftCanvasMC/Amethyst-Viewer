@@ -13,8 +13,8 @@
 </script>
 
 {#if range}
-    <div class="-mb-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-xl border border-mint/30 bg-mint/5 px-4 py-2.5">
-        <p>{text} <span class="font-mono text-mint">{formatClock(range.from, precise)} – {formatClock(range.to, precise)}</span> of the profile</p>
-        <button class="cursor-pointer rounded-md border border-mint/30 px-3 py-1 text-[0.8125rem] text-muted transition-colors hover:bg-mint/10 hover:text-text" onclick={() => (range = undefined)} type="button">Whole profile</button>
+    <div class="-mb-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-lg bg-mint-bg px-4 py-2.5 text-[0.8125rem]">
+        <p class="text-text">{text} <span class="font-mono font-medium text-mint tabular-nums">{formatClock(range.from, precise)} – {formatClock(range.to, precise)}</span> of the profile</p>
+        <button class="cursor-pointer rounded-md bg-mint px-3 py-1 text-xs font-semibold text-ground transition-opacity hover:opacity-90" onclick={() => (range = undefined)} type="button">Whole profile</button>
     </div>
 {/if}

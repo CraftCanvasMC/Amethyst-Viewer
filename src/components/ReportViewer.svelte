@@ -17,9 +17,6 @@
     import DebugDump from "./report/debug/DebugDump.svelte";
     import { tabs, type TabId } from "./report/tabs";
     import { formatDuration } from "@/lib/format";
-    import Clock from "@lucide/svelte/icons/clock";
-    import FileIcon from "@lucide/svelte/icons/file";
-    import X from "@lucide/svelte/icons/x";
 
     interface Props {
         name: string;
@@ -48,14 +45,14 @@
 </svelte:head>
 
 <SiteHeader onHome={onClose}>
-    <span aria-hidden="true" class="-mx-4 h-6 w-px flex-none bg-line-strong"></span>
-    <div class="flex h-9 min-w-0 items-center gap-3 rounded-lg border border-tint-line bg-tint px-3">
-        <FileIcon class="size-4 flex-none text-violet-light" />
-        <span class="-ml-1 min-w-0 truncate font-mono text-text underline decoration-[0.5px] underline-offset-4">{name}</span>
+    <span aria-hidden="true" class="hidden h-5 w-px flex-none bg-line sm:block"></span>
+    <div class="flex h-8 min-w-0 items-center gap-2 rounded-md bg-card px-2.5 text-[0.8125rem] sm:gap-2.5">
+        <span aria-hidden="true" class="icon-[mingcute--file-fill] size-4 flex-none text-violet-light"></span>
+        <span class="min-w-0 truncate font-mono text-text">{name}</span>
         {#if durationMs > 0}
-            <span aria-hidden="true" class="h-4 w-px flex-none bg-tint-line"></span>
-            <span class="inline-flex flex-none items-center gap-2 whitespace-nowrap text-text">
-                <Clock class="size-4 text-violet-light" />
+            <span aria-hidden="true" class="hidden h-3.5 w-px flex-none bg-line-strong sm:block"></span>
+            <span class="hidden flex-none items-center gap-1.5 whitespace-nowrap text-muted tabular-nums sm:inline-flex">
+                <span aria-hidden="true" class="icon-[mingcute--time-fill] size-4 text-faint"></span>
                 {formatDuration(durationMs)}
             </span>
         {/if}
@@ -64,13 +61,13 @@
         <ReportHeader metadata={report.sections.metadata} />
     {/snippet}
     {#snippet end()}
-        <button aria-label="Close the report" class="-ml-5 flex size-9 flex-none cursor-pointer items-center justify-center rounded-lg border border-tint-line bg-tint text-muted transition-colors hover:bg-tint-strong hover:text-text" onclick={onClose} title="Close" type="button">
-            <X class="size-4.5" />
+        <button aria-label="Close the report" class="ml-auto flex size-8 flex-none cursor-pointer items-center justify-center rounded-md bg-card text-muted transition-colors hover:bg-raised hover:text-text sm:ml-0" onclick={onClose} title="Close" type="button">
+            <span aria-hidden="true" class="icon-[mingcute--close-fill] size-4"></span>
         </button>
     {/snippet}
 </SiteHeader>
 
-<main class="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 pb-6 sm:px-6 lg:px-8">
+<main class="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 pt-5 pb-8 sm:px-6 lg:px-8">
     <ReportTabs {active} {modded} onSelect={(id) => (active = id)} {tabs} />
     {#if !hasData}
         <p class="py-16 text-center text-muted">Nothing to display</p>

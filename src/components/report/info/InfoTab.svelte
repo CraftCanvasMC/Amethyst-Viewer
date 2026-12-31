@@ -2,15 +2,6 @@
     import { formatBytes, formatDuration, formatNanos } from "@/lib/format";
     import type { ParsedReport } from "@/lib/report/report";
     import type { ProfileMode } from "@/lib/report/sections/metadata";
-    import Check from "@lucide/svelte/icons/check";
-    import Coffee from "@lucide/svelte/icons/coffee";
-    import Copy from "@lucide/svelte/icons/copy";
-    import Cpu from "@lucide/svelte/icons/cpu";
-    import HardDrive from "@lucide/svelte/icons/hard-drive";
-    import MemoryStick from "@lucide/svelte/icons/memory-stick";
-    import Monitor from "@lucide/svelte/icons/monitor";
-    import Terminal from "@lucide/svelte/icons/terminal";
-    import TriangleAlert from "@lucide/svelte/icons/triangle-exclamation-point";
 
     interface Props {
         report: ParsedReport;
@@ -80,11 +71,11 @@
     }
 </script>
 
-<div class="flex flex-col gap-8">
-    <h2 class="-mb-4 pl-1 text-2xl font-semibold tracking-tight">System & Profiler Info</h2>
+<div class="flex flex-col gap-6">
+    <h2 class="text-xl font-semibold tracking-tight text-text">System & Profiler Info</h2>
     {#if warnings.length}
-        <div role="alert" class="flex items-start gap-3 rounded-xl border border-amber/30 bg-amber/5 px-5 py-4 text-amber">
-            <TriangleAlert class="mt-0.5 size-4 flex-none" />
+        <div role="alert" class="flex items-start gap-3 rounded-lg bg-amber-bg px-4 py-3.5 text-sm text-amber">
+            <span aria-hidden="true" class="icon-[mingcute--warning-fill] mt-0.5 size-4.5 flex-none"></span>
             <ul class="flex flex-col gap-1">
                 {#each warnings as warning, i (i)}
                     <li>{warning}</li>
@@ -93,16 +84,16 @@
         </div>
     {/if}
 
-    <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
+    <div class="grid items-start gap-5 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
         {#if system}
-            <section aria-label="The machine" class="rounded-2xl border border-line bg-panel/70 p-6">
-                <div class="flex flex-col gap-6">
+            <section aria-label="The machine" class="rounded-lg border border-line bg-panel p-5">
+                <div class="flex flex-col gap-5">
                     {#if system.cpu}
-                        <div class="grid grid-cols-[2.25rem_minmax(0,1fr)] items-start gap-x-4">
-                            <span class="flex size-9 items-center justify-center rounded-lg border border-sky/30 bg-sky/10"><Cpu class="size-4.5 text-sky" /></span>
+                        <div class="grid grid-cols-[2.25rem_minmax(0,1fr)] items-center gap-x-3.5">
+                            <span aria-hidden="true" class="icon-[mingcute--chip-fill] size-8 text-sky"></span>
                             <div>
                                 <p class="font-medium text-text">{system.cpu.model ?? "Unknown CPU"}</p>
-                                <p class="text-muted">
+                                <p class="text-[0.8125rem] text-muted">
                                     {[`${system.cpu.logicalCores} threads`, system.cpu.maxFrequencyMhz && `up to ${(system.cpu.maxFrequencyMhz / 1000).toFixed(2)} GHz`, system.cpu.arch].filter(Boolean).join(", ")}
                                 </p>
                             </div>
@@ -110,16 +101,16 @@
                     {/if}
 
                     {#if system.memory}
-                        <div class="grid grid-cols-[2.25rem_minmax(0,1fr)] items-start gap-x-4">
-                            <span class="flex size-9 items-center justify-center rounded-lg border border-violet/30 bg-violet/10"><MemoryStick class="size-4.5 text-violet" /></span>
+                        <div class="grid grid-cols-[2.25rem_minmax(0,1fr)] items-center gap-x-3.5">
+                            <span aria-hidden="true" class="icon-[mingcute--memory-stick-fill] size-8 text-violet-light"></span>
                             <div class="flex flex-col gap-2">
                                 <p class="flex flex-wrap justify-between gap-x-4">
                                     <span class="font-medium text-text">{heapMax !== undefined ? `${formatBytes(heapMax)} for the server` : "Memory"}</span>
-                                    <span class="text-muted">{formatBytes(system.memory.physicalTotal)} on the machine</span>
+                                    <span class="text-[0.8125rem] text-muted tabular-nums">{formatBytes(system.memory.physicalTotal)} on the machine</span>
                                 </p>
                                 {#if heapMax !== undefined && system.memory.physicalTotal > 0}
-                                    <div class="h-2 overflow-hidden rounded-full bg-line">
-                                        <div class="h-full rounded-full bg-violet" style:width={share(heapMax, system.memory.physicalTotal)}></div>
+                                    <div class="h-1.5 overflow-hidden rounded-xs bg-card">
+                                        <div class="h-full rounded-xs bg-violet" style:width={share(heapMax, system.memory.physicalTotal)}></div>
                                     </div>
                                 {/if}
                             </div>
@@ -127,57 +118,57 @@
                     {/if}
 
                     {#each system.disks as disk, i (i)}
-                        <div class="grid grid-cols-[2.25rem_minmax(0,1fr)] items-start gap-x-4">
-                            <span class="flex size-9 items-center justify-center rounded-lg border border-orange/30 bg-orange/10"><HardDrive class="size-4.5 text-orange" /></span>
+                        <div class="grid grid-cols-[2.25rem_minmax(0,1fr)] items-center gap-x-3.5">
+                            <span aria-hidden="true" class="icon-[mingcute--storage-fill] size-8 text-orange"></span>
                             <div class="flex min-w-0 flex-col gap-2">
                                 <p class="flex flex-wrap justify-between gap-x-4">
-                                    <span class="font-medium text-text">{formatBytes(disk.usable)} free</span>
-                                    <span class="text-muted">of {formatBytes(disk.total)}</span>
+                                    <span class="font-medium text-text tabular-nums">{formatBytes(disk.usable)} free</span>
+                                    <span class="text-[0.8125rem] text-muted tabular-nums">of {formatBytes(disk.total)}</span>
                                 </p>
-                                <div class="h-2 overflow-hidden rounded-full bg-line">
-                                    <div class="h-full rounded-full bg-orange/70" style:width={share(disk.total - disk.usable, disk.total)}></div>
+                                <div class="h-1.5 overflow-hidden rounded-xs bg-card">
+                                    <div class="h-full rounded-xs bg-orange" style:width={share(disk.total - disk.usable, disk.total)}></div>
                                 </div>
                             </div>
                         </div>
                     {/each}
 
                     {#if system.os}
-                        <div class="grid grid-cols-[2.25rem_minmax(0,1fr)] items-start gap-x-4">
-                            <span class="flex size-9 items-center justify-center rounded-lg border border-mint/30 bg-mint/10"><Monitor class="size-4.5 text-mint" /></span>
+                        <div class="grid grid-cols-[2.25rem_minmax(0,1fr)] items-center gap-x-3.5">
+                            <span aria-hidden="true" class="icon-[mingcute--monitor-fill] size-8 text-mint"></span>
                             <div>
                                 <p class="font-medium text-text">{system.os.distribution ?? system.os.name ?? "Unknown OS"}</p>
-                                <p class="text-muted">{[system.os.kernel ?? system.os.version, system.os.arch].filter(Boolean).join(", ")}</p>
+                                <p class="text-[0.8125rem] text-muted">{[system.os.kernel ?? system.os.version, system.os.arch].filter(Boolean).join(", ")}</p>
                             </div>
                         </div>
                     {/if}
 
                     {#if system.jvm}
-                        <div class="grid grid-cols-[2.25rem_minmax(0,1fr)] items-start gap-x-4">
-                            <span class="flex size-9 items-center justify-center rounded-lg border border-magenta/30 bg-magenta/10"><Coffee class="size-4.5 text-magenta" /></span>
+                        <div class="grid grid-cols-[2.25rem_minmax(0,1fr)] items-start gap-x-3.5">
+                            <span aria-hidden="true" class="icon-[mingcute--teacup-fill] mt-1 size-8 text-magenta"></span>
                             <div class="flex min-w-0 flex-col gap-3">
                                 <div>
                                     <p class="font-medium text-text">Java {system.jvm.javaVersion ?? ""}</p>
-                                    <p class="text-muted">{[system.jvm.vmVendor, system.jvm.vmName].filter(Boolean).join(", ")}</p>
+                                    <p class="text-[0.8125rem] text-muted">{[system.jvm.vmVendor, system.jvm.vmName].filter(Boolean).join(", ")}</p>
                                     {#if system.jvm.garbageCollectors.length}
-                                        <p class="text-muted">{system.jvm.garbageCollectors.join(", ")}</p>
+                                        <p class="text-[0.8125rem] text-muted">{system.jvm.garbageCollectors.join(", ")}</p>
                                     {/if}
                                 </div>
                                 {#if system.jvm.inputArguments.length}
-                                    <div class="overflow-hidden rounded-lg border border-line bg-ground">
-                                        <div class="flex items-center justify-between border-b border-line py-1 pr-1 pl-3">
-                                            <span class="flex items-center gap-2 text-[0.8125rem] text-muted">
-                                                <Terminal class="size-3.5" />
+                                    <div class="overflow-hidden rounded-md border border-line bg-ground">
+                                        <div class="flex items-center justify-between border-b border-line bg-card py-1.5 pr-1.5 pl-3">
+                                            <span class="flex items-center gap-2 font-mono text-xs text-muted">
+                                                <span aria-hidden="true" class="icon-[mingcute--terminal-box-fill] size-4 text-faint"></span>
                                                 JVM arguments
                                             </span>
-                                            <button aria-label={copied ? "Copied" : "Copy the JVM arguments"} class="flex size-7 cursor-pointer items-center justify-center rounded-md text-muted transition-colors hover:bg-card hover:text-text" onclick={() => copyArgs(system.jvm!.inputArguments)} title={copied ? "Copied" : "Copy"} type="button">
+                                            <button aria-label={copied ? "Copied" : "Copy the JVM arguments"} class="flex size-7 cursor-pointer items-center justify-center rounded-sm bg-raised text-muted transition-colors hover:text-text" onclick={() => copyArgs(system.jvm!.inputArguments)} title={copied ? "Copied" : "Copy"} type="button">
                                                 {#if copied}
-                                                    <Check class="size-3.5 text-violet-light" />
+                                                    <span aria-hidden="true" class="icon-[mingcute--check-fill] size-4 text-mint"></span>
                                                 {:else}
-                                                    <Copy class="size-3.5" />
+                                                    <span aria-hidden="true" class="icon-[mingcute--copy-2-fill] size-4"></span>
                                                 {/if}
                                             </button>
                                         </div>
-                                        <pre class="max-h-64 overflow-auto px-3 py-2.5 font-mono text-[0.8125rem]/relaxed break-all whitespace-pre-wrap text-text">{system.jvm.inputArguments.join(" ")}</pre>
+                                        <pre class="max-h-64 overflow-auto px-3 py-2.5 font-mono text-[0.8125rem]/relaxed whitespace-pre-wrap text-text">{#each system.jvm.inputArguments as arg, i (i)}{#if i}{/if}<span class="inline-block">{arg}</span>{/each}</pre>
                                     </div>
                                 {/if}
                             </div>
@@ -188,47 +179,47 @@
         {/if}
 
         {#if metadata}
-            <div class="flex flex-col gap-6">
-                <section aria-label="How it was recorded" class="rounded-2xl border border-line bg-panel/70 p-6">
+            <div class="flex flex-col gap-5">
+                <section aria-label="How it was recorded" class="rounded-lg border border-line bg-panel p-5">
                     {#if settings.length}
-                        <dl class="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line">
+                        <dl class="grid grid-cols-2 gap-2">
                             {#each settings as setting (setting.label)}
-                                <div class="flex flex-col-reverse gap-1 bg-panel px-4 py-3.5">
-                                    <dt class="text-muted">{setting.label}</dt>
-                                    <dd class="text-xl font-semibold tracking-tight text-violet-light">{setting.value}</dd>
+                                <div class="flex flex-col-reverse gap-1 rounded-md bg-card px-3.5 py-3">
+                                    <dt class="text-xs text-muted">{setting.label}</dt>
+                                    <dd class="text-lg font-semibold tracking-tight text-violet-light tabular-nums">{setting.value}</dd>
                                 </div>
                             {/each}
                         </dl>
                     {/if}
-                    <div class="mt-6 flex flex-col gap-4">
+                    <div class="mt-5 flex flex-col gap-3.5">
                         {#if metadata.settings.timeoutMs}
-                            <p class="text-muted">Set to stop after {formatDuration(metadata.settings.timeoutMs)}</p>
+                            <p class="text-[0.8125rem] text-muted">Set to stop after {formatDuration(metadata.settings.timeoutMs)}</p>
                         {/if}
                         {#if metadata.modules.length}
                             <ul aria-label="Recorded modules" class="flex flex-wrap gap-1.5">
                                 {#each metadata.modules as module (module)}
-                                    <li class="rounded-full border border-tint-line bg-tint px-3 py-0.5 text-violet-light">{module}</li>
+                                    <li class="rounded-sm bg-tint px-2.5 py-0.5 font-mono text-xs font-medium text-violet-light">{module}</li>
                                 {/each}
                             </ul>
                         {/if}
                         {#if metadata.profilerVersion || metadata.asyncProfilerVersion}
-                            <p class="text-faint">
-                                {[metadata.profilerVersion && `Amethyst ${metadata.profilerVersion}`, metadata.asyncProfilerVersion && `async-profiler ${metadata.asyncProfilerVersion}`].filter(Boolean).join(", ")}
+                            <p class="font-mono text-xs text-faint">
+                                {[metadata.profilerVersion && `Amethyst ${metadata.profilerVersion}`, metadata.asyncProfilerVersion && `async-profiler ${metadata.asyncProfilerVersion}`].filter(Boolean).join(" · ")}
                             </p>
                         {/if}
                     </div>
                 </section>
-                <section aria-label="What was profiled" class="rounded-2xl border border-line bg-panel/70 px-6 py-4">
-                    <dl class="grid grid-cols-2 gap-x-6 gap-y-4">
+                <section aria-label="What was profiled" class="rounded-lg border border-line bg-panel px-5 py-4">
+                    <dl class="grid grid-cols-2 gap-x-5 gap-y-4">
                         {#each profileRows as row (row.label)}
                             <div class="flex min-w-0 flex-col items-start gap-1.5 {row.wide ? 'col-span-2' : ''}">
-                                <dt class="text-[0.8125rem] text-muted">{row.label}</dt>
+                                <dt class="text-xs font-medium tracking-wider text-faint uppercase">{row.label}</dt>
                                 {#if row.tone === "sky"}
-                                    <dd class="rounded-md border border-sky/30 bg-sky/10 px-2 py-0.5 font-medium text-sky">{row.value}</dd>
+                                    <dd class="rounded-sm bg-sky-bg px-2 py-0.5 text-[0.8125rem] font-medium text-sky">{row.value}</dd>
                                 {:else if row.tone === "mint"}
-                                    <dd class="rounded-md border border-mint/30 bg-mint/10 px-2 py-0.5 font-medium tracking-wide text-mint">{row.value}</dd>
+                                    <dd class="rounded-sm bg-mint-bg px-2 py-0.5 font-mono text-xs font-medium tracking-wide text-mint">{row.value}</dd>
                                 {:else if row.tone === "orange"}
-                                    <dd class="rounded-md border border-orange/30 bg-orange/10 px-2 py-0.5 font-medium text-orange">{row.value}</dd>
+                                    <dd class="rounded-sm bg-orange-bg px-2 py-0.5 font-mono text-xs font-medium text-orange">{row.value}</dd>
                                 {:else}
                                     <dd class="max-w-full wrap-break-word text-text {row.mono ? 'font-mono text-[0.8125rem]' : ''} font-console text-[0.9375rem] {row.label === 'Mode' ? 'font-medium tracking-wide' : ''}">
                                         {row.value}

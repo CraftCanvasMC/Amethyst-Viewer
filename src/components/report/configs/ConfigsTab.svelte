@@ -1,16 +1,5 @@
 <script lang="ts">
     import type { ParsedReport } from "@/lib/report/report";
-    import Check from "@lucide/svelte/icons/check";
-    import ChevronDown from "@lucide/svelte/icons/chevron-down";
-    import ChevronRight from "@lucide/svelte/icons/chevron-right";
-    import ChevronUp from "@lucide/svelte/icons/chevron-up";
-    import ChevronsDownUp from "@lucide/svelte/icons/chevrons-down-up";
-    import ChevronsUpDown from "@lucide/svelte/icons/chevrons-up-down";
-    import Copy from "@lucide/svelte/icons/copy";
-    import Folder from "@lucide/svelte/icons/folder";
-    import Search from "@lucide/svelte/icons/search";
-    import TextSearch from "@lucide/svelte/icons/text-search";
-    import X from "@lucide/svelte/icons/x";
     import { tick } from "svelte";
 
     interface Props {
@@ -155,26 +144,26 @@
 
 <svelte:window onkeydown={onKeydown} />
 
-<div class="flex flex-col gap-8">
-    <h2 class="-mb-4 pl-1 text-2xl font-semibold tracking-tight">Configs</h2>
+<div class="flex flex-col gap-6">
+    <h2 class="text-xl font-semibold tracking-tight text-text">Configs</h2>
 
     {#if file}
-        <div class="grid items-start gap-6 lg:grid-cols-[17rem_minmax(0,1fr)]">
-            <div class="flex flex-col gap-3 lg:sticky lg:top-4">
-                <label class="flex items-center gap-2.5 rounded-xl border border-line bg-panel/70 px-3 transition-colors focus-within:border-tint-line">
-                    <Search class="size-4 flex-none text-faint" />
-                    <input aria-label="Search all settings" bind:value={query} class="h-10 w-full bg-transparent placeholder:text-faint focus-visible:outline-none" placeholder="Search all settings" type="search" />
+        <div class="grid items-start gap-5 lg:grid-cols-[17rem_minmax(0,1fr)]">
+            <div class="flex flex-col gap-3 lg:sticky lg:top-20">
+                <label class="flex items-center gap-2.5 rounded-md border border-line bg-panel px-3 transition-colors focus-within:border-violet">
+                    <span aria-hidden="true" class="icon-[mingcute--search-2-fill] size-4 flex-none text-faint"></span>
+                    <input aria-label="Search all settings" bind:value={query} class="h-9.5 w-full bg-transparent text-text placeholder:text-faint focus-visible:outline-none" placeholder="Search all settings" type="search" />
                 </label>
-                <nav aria-label="Config files" class="flex flex-col gap-3 rounded-2xl border border-line bg-panel/70 p-2 max-lg:max-h-80 max-lg:overflow-y-auto lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto">
+                <nav aria-label="Config files" class="flex flex-col gap-3 rounded-lg border border-line bg-panel p-2 max-lg:max-h-80 max-lg:overflow-y-auto lg:max-h-[calc(100vh-9.5rem)] lg:overflow-y-auto">
                     {#each groups as group (group.dir)}
                         <div class="flex flex-col gap-0.5">
                             {#if group.dir}
-                                <p class="flex items-center gap-1.5 px-3 pt-1 pb-0.5 font-mono text-xs text-faint"><Folder class="size-3.5 flex-none" /><span class="min-w-0">{@render folder(group.dir)}</span></p>
+                                <p class="flex items-center gap-1.5 px-2.5 pt-1 pb-0.5 font-mono text-xs text-faint"><span aria-hidden="true" class="icon-[mingcute--folder-fill] size-3.5 flex-none"></span><span class="min-w-0">{@render folder(group.dir)}</span></p>
                             {/if}
                             {#each group.entries as entry (entry.path)}
                                 {@const selected = !needle && entry === file}
                                 {@const count = needle ? (found.get(entry.path)?.length ?? 0) : entry.settings.length}
-                                <button aria-current={selected ? "true" : undefined} class="flex cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-left transition-colors {selected ? 'bg-tint-strong' : 'hover:bg-card'} {(needle && !count) || (!needle && entry.empty) ? 'opacity-45' : ''}" onclick={() => open(entry.path)} type="button">
+                                <button aria-current={selected ? "true" : undefined} class="flex cursor-pointer items-center justify-between gap-3 rounded-md px-2.5 py-1.5 text-left transition-colors {selected ? 'bg-tint-strong font-medium' : 'hover:bg-card'} {(needle && !count) || (!needle && entry.empty) ? 'opacity-45' : ''}" onclick={() => open(entry.path)} type="button">
                                     <span class="min-w-0 truncate {selected ? 'text-violet-light' : 'text-text'}">{entry.name}</span>
                                     <span class="flex-none text-xs tabular-nums {needle && count ? 'text-violet-light' : 'text-faint'}">{!needle && entry.empty ? "empty" : count}</span>
                                 </button>
@@ -185,7 +174,7 @@
             </div>
 
             {#if needle}
-                <section aria-label="Search results" class="rounded-2xl border border-line bg-panel/70 p-6">
+                <section aria-label="Search results" class="rounded-lg border border-line bg-panel p-5">
                     <h3 class="mb-4 text-[0.8125rem] text-muted">{total} {total === 1 ? "setting matches" : "settings match"} “{query.trim()}”</h3>
                     {#if total}
                         <div class="flex flex-col gap-5 font-mono text-[0.8125rem]/relaxed">
@@ -195,7 +184,7 @@
                                     <div class="flex flex-col">
                                         <button class="mb-1 w-fit cursor-pointer text-left text-faint hover:text-text" onclick={() => open(entry.path)} type="button">{@render folder(entry.dir)}<span class="text-text">{entry.name}</span></button>
                                         {#each lines as line (line.path)}
-                                            <button class="-mx-2 cursor-pointer rounded-md px-2 text-left transition-colors hover:bg-card" onclick={() => open(entry.path, line.path)} type="button">
+                                            <button class="-mx-2 cursor-pointer rounded-sm px-2 text-left transition-colors hover:bg-card" onclick={() => open(entry.path, line.path)} type="button">
                                                 <span class="text-muted">{@render marked(line.path, needle)}:</span>
                                                 <span class="wrap-anywhere {tone(line.value)}">{@render marked(show(line.value), needle)}</span>
                                             </button>
@@ -209,36 +198,36 @@
                     {/if}
                 </section>
             {:else}
-                <section aria-label={file.path} class="rounded-2xl border border-line bg-panel/70 p-6">
+                <section aria-label={file.path} class="rounded-lg border border-line bg-panel p-5">
                     {#if finding}
-                        <div class="sticky top-22 z-10 h-0">
-                            <div class="absolute -top-3 -right-3 flex items-center gap-0.5 rounded-lg border border-line-strong bg-card py-1 pr-1 pl-3 shadow-xl shadow-black/40 transition-colors focus-within:border-tint-line max-sm:-left-3">
+                        <div class="sticky top-20 z-10 h-0">
+                            <div class="absolute -top-2 -right-2 flex items-center gap-0.5 rounded-md border border-line-strong bg-raised py-1 pr-1 pl-3 transition-colors focus-within:border-violet max-sm:-left-2">
                                 <input aria-label="Find in this file" bind:this={findInput} bind:value={find} class="w-40 min-w-0 grow bg-transparent font-mono text-[0.8125rem] placeholder:font-sans placeholder:text-faint focus-visible:outline-none" oninput={() => (current = 0)} onkeydown={(event) => event.key === "Enter" && step(event.shiftKey ? -1 : 1)} placeholder="Find in file" />
-                                <span class="min-w-14 px-1 text-right text-[0.8125rem] whitespace-nowrap text-faint">{findNeedle ? (hits.length ? `${at + 1} of ${hits.length}` : "none") : ""}</span>
-                                <button aria-label="Previous match" class="flex size-7 cursor-pointer items-center justify-center rounded-md text-muted transition-colors hover:bg-line hover:text-text" onclick={() => step(-1)} type="button"><ChevronUp class="size-4" /></button>
-                                <button aria-label="Next match" class="flex size-7 cursor-pointer items-center justify-center rounded-md text-muted transition-colors hover:bg-line hover:text-text" onclick={() => step(1)} type="button"><ChevronDown class="size-4" /></button>
-                                <button aria-label="Close find" class="flex size-7 cursor-pointer items-center justify-center rounded-md text-muted transition-colors hover:bg-line hover:text-text" onclick={() => (finding = false)} type="button"><X class="size-4" /></button>
+                                <span class="min-w-14 px-1 text-right text-xs whitespace-nowrap text-faint tabular-nums">{findNeedle ? (hits.length ? `${at + 1} of ${hits.length}` : "none") : ""}</span>
+                                <button aria-label="Previous match" class="flex size-7 cursor-pointer items-center justify-center rounded-sm text-muted transition-colors hover:bg-card hover:text-text" onclick={() => step(-1)} type="button"><span aria-hidden="true" class="icon-[mingcute--up-fill] size-4"></span></button>
+                                <button aria-label="Next match" class="flex size-7 cursor-pointer items-center justify-center rounded-sm text-muted transition-colors hover:bg-card hover:text-text" onclick={() => step(1)} type="button"><span aria-hidden="true" class="icon-[mingcute--down-fill] size-4"></span></button>
+                                <button aria-label="Close find" class="flex size-7 cursor-pointer items-center justify-center rounded-sm text-muted transition-colors hover:bg-card hover:text-text" onclick={() => (finding = false)} type="button"><span aria-hidden="true" class="icon-[mingcute--close-fill] size-4"></span></button>
                             </div>
                         </div>
                     {/if}
 
-                    <div class="mb-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-b border-line pb-4">
+                    <div class="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-b border-line pb-4">
                         <h3 class="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
                             <span class="font-mono text-[0.9375rem]"><span class="text-faint">{@render folder(file.dir)}</span><span class="font-semibold text-text">{file.name}</span></span>
-                            <span class="text-[0.8125rem] text-muted">{file.settings.length} {file.settings.length === 1 ? "setting" : "settings"}</span>
+                            <span class="text-xs text-muted tabular-nums">{file.settings.length} {file.settings.length === 1 ? "setting" : "settings"}</span>
                             {#if file.version !== undefined}
-                                <span class="rounded-full bg-tint-strong px-2 text-xs text-violet-light">version {String(file.version)}</span>
+                                <span class="rounded-sm bg-tint px-2 py-0.5 font-mono text-xs text-violet-light">version {String(file.version)}</span>
                             {/if}
                         </h3>
                         {#if !file.empty}
-                            <div class="flex items-center gap-1 text-[0.8125rem]">
+                            <div class="flex items-center gap-1.5 text-xs font-medium">
                                 {#if file.content}
-                                    <button class="flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 text-muted transition-colors hover:bg-card hover:text-text" onclick={() => expand(true)} title="Expand every section" type="button"><ChevronsUpDown class="size-4" />Expand</button>
-                                    <button class="flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 text-muted transition-colors hover:bg-card hover:text-text" onclick={() => expand(false)} title="Collapse every section" type="button"><ChevronsDownUp class="size-4" />Collapse</button>
-                                    <button class="flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 text-muted transition-colors hover:bg-card hover:text-text" onclick={startFind} title="Find in this file (Ctrl+F)" type="button"><TextSearch class="size-4" />Find</button>
+                                    <button class="flex h-8 cursor-pointer items-center gap-1.5 rounded-md bg-card px-2.5 text-muted transition-colors hover:bg-raised hover:text-text" onclick={() => expand(true)} title="Expand every section" type="button"><span aria-hidden="true" class="icon-[mingcute--chevrons-up-down-fill] size-4"></span>Expand</button>
+                                    <button class="flex h-8 cursor-pointer items-center gap-1.5 rounded-md bg-card px-2.5 text-muted transition-colors hover:bg-raised hover:text-text" onclick={() => expand(false)} title="Collapse every section" type="button"><span aria-hidden="true" class="icon-[mingcute--chevrons-down-up-fill] size-4"></span>Collapse</button>
+                                    <button class="flex h-8 cursor-pointer items-center gap-1.5 rounded-md bg-card px-2.5 text-muted transition-colors hover:bg-raised hover:text-text" onclick={startFind} title="Find in this file (Ctrl+F)" type="button"><span aria-hidden="true" class="icon-[mingcute--file-search-fill] size-4"></span>Find</button>
                                 {/if}
-                                <button class="flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 text-muted transition-colors hover:bg-card hover:text-text" onclick={async () => copy(file.path, await original(file))} title="Copy the whole file" type="button">
-                                    {#if copied === file.path}<Check class="size-4 text-mint" />Copied{:else}<Copy class="size-4" />Copy{/if}
+                                <button class="flex h-8 cursor-pointer items-center gap-1.5 rounded-md bg-card px-2.5 text-muted transition-colors hover:bg-raised hover:text-text" onclick={async () => copy(file.path, await original(file))} title="Copy the whole file" type="button">
+                                    {#if copied === file.path}<span aria-hidden="true" class="icon-[mingcute--check-fill] size-4 text-mint"></span>Copied{:else}<span aria-hidden="true" class="icon-[mingcute--copy-2-fill] size-4"></span>Copy{/if}
                                 </button>
                             </div>
                         {/if}
@@ -269,13 +258,13 @@
         {#if isSection(value)}
             <details open>
                 <summary class="flex w-fit cursor-pointer list-none items-center gap-1 rounded-sm text-text [&::-webkit-details-marker]:hidden {path === focused ? 'bg-tint' : ''}" id="setting-{path}">
-                    <ChevronRight class="size-3.5 text-faint transition-transform [details[open]>summary>&]:rotate-90" />
+                    <span aria-hidden="true" class="icon-[mingcute--right-fill] size-4 text-faint transition-transform [details[open]>summary>&]:rotate-90"></span>
                     <span>{@render marked(key, findNeedle)}</span>
                 </summary>
                 <div class="ml-1.5 border-l border-line pl-4">{@render tree(value, `${path}.`)}</div>
             </details>
         {:else}
-            <div class="group -mx-1 flex items-start gap-2 rounded-sm px-1 pl-5.5 hover:bg-card/70 {path === focused ? 'bg-tint' : ''}" id="setting-{path}">
+            <div class="group -mx-1 flex items-start gap-2 rounded-sm px-1 pl-5.5 hover:bg-card {path === focused ? 'bg-tint' : ''}" id="setting-{path}">
                 <div class="min-w-0 flex-1">
                     <span class="text-muted">{@render marked(key, findNeedle)}:</span>
                     {#if isLongList(value)}
@@ -289,7 +278,7 @@
                     {/if}
                 </div>
                 <button aria-label="Copy {path}" class="mt-0.5 flex-none cursor-pointer rounded-sm p-0.5 text-faint opacity-0 transition-opacity group-hover:opacity-100 hover:text-text focus-visible:opacity-100" onclick={() => copy(path, `${path}: ${show(value)}`)} title="Copy {path}" type="button">
-                    {#if copied === path}<Check class="size-3.5 text-mint" />{:else}<Copy class="size-3.5" />{/if}
+                    {#if copied === path}<span aria-hidden="true" class="icon-[mingcute--check-fill] size-3.5 text-mint"></span>{:else}<span aria-hidden="true" class="icon-[mingcute--copy-2-fill] size-3.5"></span>{/if}
                 </button>
             </div>
         {/if}
@@ -297,7 +286,7 @@
 {/snippet}
 
 {#snippet marked(text: string, needle: string)}
-    {#each parts(text, needle) as part, i (i)}{#if i % 2}<mark class="rounded-xs bg-violet/40 text-text">{part}</mark>{:else}{part}{/if}{/each}
+    {#each parts(text, needle) as part, i (i)}{#if i % 2}<mark class="rounded-xs bg-tint-strong px-0.5 text-violet-light">{part}</mark>{:else}{part}{/if}{/each}
 {/snippet}
 
 {#snippet folder(dir: string)}

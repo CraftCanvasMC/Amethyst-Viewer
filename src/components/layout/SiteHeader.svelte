@@ -1,7 +1,4 @@
 <script lang="ts">
-    import ExternalLink from "@lucide/svelte/icons/external-link";
-    import Menu from "@lucide/svelte/icons/menu";
-    import X from "@lucide/svelte/icons/x";
     import type { Snippet } from "svelte";
     import DiscordIcon from "../icons/DiscordIcon.svelte";
     import GithubIcon from "../icons/GithubIcon.svelte";
@@ -32,39 +29,41 @@
 
 <svelte:window onkeydown={onKeydown} />
 
-<header class="sticky top-0 z-20 [zoom:calc(120/115)] border-b border-line/80 bg-ground/70 backdrop-blur-md">
-    <div class="mx-auto flex h-16 max-w-7xl items-center gap-8 px-4 sm:px-6 lg:px-8">
-        <a class="flex-none hover:opacity-90" href="/" onclick={goHome}>
+<header class="sticky top-0 z-20 [zoom:calc(120/115)] border-b border-line bg-panel">
+    <div class="mx-auto flex h-14 max-w-7xl items-center gap-2.5 px-3 sm:gap-4 sm:px-6 lg:px-8">
+        <a class="flex-none transition-opacity hover:opacity-85" href="/" onclick={goHome}>
             <Wordmark />
         </a>
 
         {#if children}
             {@render children()}
         {:else}
-            <nav aria-label="Canvas" class="hidden items-center gap-6 md:flex">
+            <nav aria-label="Canvas" class="hidden items-center gap-1 md:flex">
                 {#each links.nav as link (link.href)}
-                    <a class="inline-flex items-center gap-1 leading-6 text-muted transition-colors hover:text-text" href={link.href} rel="noopener" target="_blank">
+                    <a class="inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-sm font-medium text-muted transition-colors hover:bg-card hover:text-text" href={link.href} rel="noopener" target="_blank">
                         {link.label}
-                        <ExternalLink class="size-3 opacity-60" />
+                        <span aria-hidden="true" class="icon-[mingcute--arrow-right-up-fill] size-3.5 text-faint"></span>
                     </a>
                 {/each}
             </nav>
         {/if}
 
-        <div class="ml-auto flex flex-none items-center gap-4 {info ? 'h-9 rounded-lg border border-tint-line bg-tint px-3' : ''}">
+        <div class="ml-auto flex-none items-center gap-2 {children ? 'hidden sm:flex' : 'flex'}">
             {@render info?.()}
-            <a aria-label="Amethyst Viewer on GitHub" class="text-muted transition-colors hover:text-text" href={links.github} rel="noopener" target="_blank">
-                <GithubIcon size={20} />
-            </a>
-            <a aria-label="CanvasMC Discord" class="text-muted transition-colors hover:text-text" href={links.discord} rel="noopener" target="_blank">
-                <DiscordIcon size={20} />
-            </a>
+            <div class="flex items-center gap-1">
+                <a aria-label="Amethyst Viewer on GitHub" class="flex size-8 items-center justify-center rounded-md text-muted transition-colors hover:bg-card hover:text-text" href={links.github} rel="noopener" target="_blank">
+                    <GithubIcon size={22} />
+                </a>
+                <a aria-label="CanvasMC Discord" class="flex size-8 items-center justify-center rounded-md text-muted transition-colors hover:bg-card hover:text-text" href={links.discord} rel="noopener" target="_blank">
+                    <DiscordIcon size={22} />
+                </a>
+            </div>
             {#if !children}
-                <button aria-controls="site-menu" aria-expanded={menuOpen} aria-label={menuOpen ? "Close menu" : "Open menu"} class="-mr-1.5 flex size-9 cursor-pointer items-center justify-center rounded-lg text-muted transition-colors hover:bg-card hover:text-text md:hidden" onclick={() => (menuOpen = !menuOpen)} type="button">
+                <button aria-controls="site-menu" aria-expanded={menuOpen} aria-label={menuOpen ? "Close menu" : "Open menu"} class="flex size-8 cursor-pointer items-center justify-center rounded-md bg-card text-muted transition-colors hover:bg-raised hover:text-text md:hidden" onclick={() => (menuOpen = !menuOpen)} type="button">
                     {#if menuOpen}
-                        <X class="size-5" />
+                        <span aria-hidden="true" class="icon-[mingcute--close-fill] size-4.5"></span>
                     {:else}
-                        <Menu class="size-5" />
+                        <span aria-hidden="true" class="icon-[mingcute--menu-fill] size-4.5"></span>
                     {/if}
                 </button>
             {/if}
@@ -73,11 +72,11 @@
     </div>
 
     {#if menuOpen && !children}
-        <nav aria-label="Canvas" class="border-t border-line/80 px-4 py-2 sm:px-6 md:hidden" id="site-menu">
+        <nav aria-label="Canvas" class="border-t border-line bg-panel px-4 py-2 sm:px-6 md:hidden" id="site-menu">
             {#each links.nav as link (link.href)}
-                <a class="flex items-center justify-between rounded-lg px-2 py-3 text-base text-muted transition-colors hover:bg-card hover:text-text" href={link.href} onclick={() => (menuOpen = false)} rel="noopener" target="_blank">
+                <a class="flex items-center justify-between rounded-md px-3 py-2.5 text-sm font-medium text-muted transition-colors hover:bg-card hover:text-text" href={link.href} onclick={() => (menuOpen = false)} rel="noopener" target="_blank">
                     {link.label}
-                    <ExternalLink class="size-4 opacity-60" />
+                    <span aria-hidden="true" class="icon-[mingcute--arrow-right-up-fill] size-4 text-faint"></span>
                 </a>
             {/each}
         </nav>

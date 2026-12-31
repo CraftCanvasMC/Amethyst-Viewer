@@ -76,19 +76,19 @@
         for (const frame of layout.frames) {
             const y = frame.depth * rowHeight;
             context.globalAlpha = searching && !matches!.has(frame.node) ? 0.25 : 1;
-            context.fillStyle = frame.node === ROOT ? "#3b2a5c" : color(frame.node);
+            context.fillStyle = frame.node === ROOT ? "#2b2144" : color(frame.node);
             context.beginPath();
-            context.roundRect(frame.x + 0.5, y + 1, Math.max(frame.width - 1, 0.5), rowHeight - 2, 3);
+            context.roundRect(frame.x + 0.5, y + 1, Math.max(frame.width - 1, 0.5), rowHeight - 2, 1.5);
             context.fill();
             if (hover?.frame.node === frame.node) {
-                context.strokeStyle = "#ededed";
+                context.strokeStyle = "#f0f0f3";
                 context.lineWidth = 1.5;
                 context.stroke();
             }
             const room = Math.floor((frame.width - 8) / charWidth);
             if (room >= 3) {
                 const text = frame.node === ROOT ? "All samples" : label(frame.node);
-                context.fillStyle = frame.node === ROOT ? "#ededed" : "#0f0f0f";
+                context.fillStyle = frame.node === ROOT ? "#f0f0f3" : "#0c0c0e";
                 context.fillText(text.length > room ? `${text.slice(0, room - 1)}…` : text, frame.x + 4, y + rowHeight / 2 + 0.5);
             }
         }
@@ -110,10 +110,10 @@
 
 <div class="flex flex-col gap-3">
     <nav aria-label="Zoom" class="flex flex-wrap items-center gap-1 font-mono text-xs text-muted">
-        <button class="cursor-pointer rounded-md px-2 py-1 transition-colors hover:bg-tint-strong hover:text-text {zoom === ROOT ? 'text-text' : ''}" onclick={() => (zoom = ROOT)} type="button">All samples</button>
+        <button class="cursor-pointer rounded-sm px-2 py-1 transition-colors hover:bg-raised hover:text-text {zoom === ROOT ? 'bg-card text-text' : ''}" onclick={() => (zoom = ROOT)} type="button">All samples</button>
         {#each path as node (node)}
             <span class="text-faint">›</span>
-            <button class="max-w-72 cursor-pointer truncate rounded-md px-2 py-1 transition-colors hover:bg-tint-strong hover:text-text {node === zoom ? 'text-text' : ''}" onclick={() => (zoom = node)} type="button">{label(node)}</button>
+            <button class="max-w-72 cursor-pointer truncate rounded-sm px-2 py-1 transition-colors hover:bg-raised hover:text-text {node === zoom ? 'bg-card text-text' : ''}" onclick={() => (zoom = node)} type="button">{label(node)}</button>
         {/each}
         <span class="ml-auto font-sans text-faint">Click a frame to zoom in</span>
     </nav>
@@ -133,7 +133,7 @@
         ></canvas>
 
         {#if hover && hover.frame.node !== ROOT}
-            <div class="pointer-events-none absolute z-20 max-w-xl rounded-lg border border-line-strong bg-card px-3 py-2 text-[0.8125rem] shadow-lg shadow-black/40" style="top: {hover.y + 16}px; {place(hover.x)}">
+            <div class="pointer-events-none absolute z-20 max-w-xl rounded-md border border-line-strong bg-raised px-3 py-2 text-[0.8125rem]" style="top: {hover.y + 16}px; {place(hover.x)}">
                 {#each details(hover.frame.node) as line, i (i)}
                     <p class={i === 0 ? "font-mono break-all text-text" : "text-muted"}>{line}</p>
                 {/each}

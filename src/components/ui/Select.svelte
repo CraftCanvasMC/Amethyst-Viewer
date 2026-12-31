@@ -1,6 +1,4 @@
 <script generics="T" lang="ts">
-    import Check from "@lucide/svelte/icons/check";
-    import ChevronDown from "@lucide/svelte/icons/chevron-down";
     import type { Snippet } from "svelte";
 
     interface Option {
@@ -81,18 +79,18 @@
 />
 
 <div bind:this={root} class="relative {className}">
-    <button aria-activedescendant={open ? `${id}-${active}` : undefined} aria-controls="{id}-list" aria-expanded={open} aria-haspopup="listbox" aria-label={label} class="flex h-9 w-full cursor-pointer items-center gap-2 rounded-lg border bg-card px-3 text-left text-text transition-colors {open ? 'border-tint-line' : 'border-line hover:border-line-strong'}" onclick={() => (open ? (open = false) : show())} onkeydown={onKeydown} role="combobox" type="button">
+    <button aria-activedescendant={open ? `${id}-${active}` : undefined} aria-controls="{id}-list" aria-expanded={open} aria-haspopup="listbox" aria-label={label} class="flex h-9 w-full cursor-pointer items-center gap-2 rounded-md border px-3 text-left text-text transition-colors {open ? 'border-violet bg-raised' : 'border-line bg-card hover:bg-raised'}" onclick={() => (open ? (open = false) : show())} onkeydown={onKeydown} role="combobox" type="button">
         {@render icon?.()}
         <span class="min-w-0 flex-1 truncate">{current?.label ?? ""}</span>
-        <ChevronDown class="size-4 flex-none text-faint transition-transform {open ? 'rotate-180' : ''}" />
+        <span aria-hidden="true" class="icon-[mingcute--down-fill] size-4 flex-none text-faint transition-transform {open ? 'rotate-180' : ''}"></span>
     </button>
 
     {#if open}
-        <ul bind:this={list} aria-label={label} class="absolute top-full right-0 left-0 z-30 mt-1.5 flex max-h-72 min-w-max flex-col gap-0.5 overflow-y-auto rounded-lg border border-line-strong bg-card p-1.5 shadow-lg shadow-black/40" id="{id}-list" role="listbox">
+        <ul bind:this={list} aria-label={label} class="absolute top-full right-0 left-0 z-30 mt-1 flex max-h-72 min-w-max flex-col gap-0.5 overflow-y-auto rounded-md border border-line-strong bg-raised p-1" id="{id}-list" role="listbox">
             {#each options as option, index (index)}
-                <li aria-selected={option.value === value} class="flex cursor-pointer items-center gap-2 rounded-md px-2.5 py-1.5 {index === active ? 'bg-tint-strong text-text' : 'text-muted'}" data-index={index} id="{id}-{index}" onclick={() => choose(index)} onkeydown={() => {}} onpointerenter={() => (active = index)} role="option">
-                    <span class="min-w-0 flex-1 truncate {option.value === value ? 'text-violet-light' : ''}">{option.label}</span>
-                    <Check class="size-3.5 flex-none text-violet-light {option.value === value ? '' : 'invisible'}" />
+                <li aria-selected={option.value === value} class="flex cursor-pointer items-center gap-2 rounded-sm px-2.5 py-1.5 transition-colors {index === active ? 'bg-tint-strong text-text' : 'text-muted'}" data-index={index} id="{id}-{index}" onclick={() => choose(index)} onkeydown={() => {}} onpointerenter={() => (active = index)} role="option">
+                    <span class="min-w-0 flex-1 truncate {option.value === value ? 'font-medium text-violet-light' : ''}">{option.label}</span>
+                    <span aria-hidden="true" class="icon-[mingcute--check-fill] size-4 flex-none text-violet-light {option.value === value ? '' : 'invisible'}"></span>
                 </li>
             {/each}
         </ul>

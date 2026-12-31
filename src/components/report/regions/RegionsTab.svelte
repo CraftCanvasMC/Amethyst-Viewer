@@ -5,9 +5,6 @@
     import { formatClock } from "@/lib/format";
     import type { ParsedReport } from "@/lib/report/report";
     import { type RegionSections, type Timeline } from "@/lib/report/sections/timeline";
-    import Globe from "@lucide/svelte/icons/globe";
-    import MapPin from "@lucide/svelte/icons/map-pin";
-    import Search from "@lucide/svelte/icons/search";
     import CallTreeTab from "../call-tree/CallTreeTab.svelte";
     import Select from "../../ui/Select.svelte";
     import RangeNote from "../RangeNote.svelte";
@@ -203,36 +200,36 @@
 </script>
 
 <div class="flex flex-col gap-6">
-    <h2 class="-mb-2 pl-1 text-2xl font-semibold tracking-tight">Regions</h2>
+    <h2 class="text-xl font-semibold tracking-tight text-text">Regions</h2>
 
     <RangeNote bind:range text="Everything here only counts" />
 
-    <div class="grid gap-6 lg:grid-cols-[19rem_minmax(0,1fr)]">
-        <aside aria-label="Find a region" class="flex flex-col gap-4 self-start rounded-2xl border border-line bg-panel/70 p-4 lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto">
+    <div class="grid gap-5 lg:grid-cols-[19rem_minmax(0,1fr)]">
+        <aside aria-label="Find a region" class="flex flex-col gap-4 self-start rounded-lg border border-line bg-panel p-4 lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto">
             {#if worlds.length}
                 <Select label="World" onChange={() => ((spot = undefined), (picked = undefined))} options={worlds.map((index) => ({ value: index as number | undefined, label: worldName(index) }))} bind:value={() => shownWorld, (next) => (world = next)}>
-                    {#snippet icon()}<Globe class="size-4 flex-none text-faint" />{/snippet}
+                    {#snippet icon()}<span aria-hidden="true" class="icon-[mingcute--earth-2-fill] size-4 flex-none text-faint"></span>{/snippet}
                 </Select>
 
                 <form class="flex flex-col gap-2" onsubmit={(event) => (event.preventDefault(), search())}>
-                    <span class="flex items-center gap-1.5 text-xs tracking-wide text-faint uppercase"><MapPin class="size-3.5" />Block position</span>
+                    <span class="flex items-center gap-1.5 text-xs font-medium tracking-wider text-faint uppercase"><span aria-hidden="true" class="icon-[mingcute--map-pin-fill] size-3.5"></span>Block position</span>
                     <div class="flex gap-2">
-                        <input aria-label="Block X" oninput={(event) => (searchX = event.currentTarget.value = integer(event.currentTarget.value))} value={searchX} class="h-9 w-full min-w-0 rounded-lg border border-line bg-card px-3 font-mono text-[0.8125rem] text-text placeholder:text-faint" inputmode="numeric" placeholder={String(target?.point.x ?? "X")} />
-                        <input aria-label="Block Z" oninput={(event) => (searchZ = event.currentTarget.value = integer(event.currentTarget.value))} value={searchZ} class="h-9 w-full min-w-0 rounded-lg border border-line bg-card px-3 font-mono text-[0.8125rem] text-text placeholder:text-faint" inputmode="numeric" placeholder={String(target?.point.z ?? "Z")} />
-                        <button aria-label="Show this position" class="flex size-9 flex-none cursor-pointer items-center justify-center rounded-lg border border-tint-line bg-tint text-violet-light hover:bg-tint-strong" type="submit"><Search class="size-4" /></button>
+                        <input aria-label="Block X" oninput={(event) => (searchX = event.currentTarget.value = integer(event.currentTarget.value))} value={searchX} class="h-9 w-full min-w-0 rounded-md border border-line bg-card px-3 font-mono text-[0.8125rem] text-text placeholder:text-faint transition-colors focus:border-violet focus:outline-none" inputmode="numeric" placeholder={String(target?.point.x ?? "X")} />
+                        <input aria-label="Block Z" oninput={(event) => (searchZ = event.currentTarget.value = integer(event.currentTarget.value))} value={searchZ} class="h-9 w-full min-w-0 rounded-md border border-line bg-card px-3 font-mono text-[0.8125rem] text-text placeholder:text-faint transition-colors focus:border-violet focus:outline-none" inputmode="numeric" placeholder={String(target?.point.z ?? "Z")} />
+                        <button aria-label="Show this position" class="flex size-9 flex-none cursor-pointer items-center justify-center rounded-md bg-violet text-ground transition-colors hover:bg-violet-hover" type="submit"><span aria-hidden="true" class="icon-[mingcute--search-2-fill] size-4"></span></button>
                     </div>
-                    <label class="flex items-center gap-2 text-[0.8125rem] text-muted">
+                    <label class="flex items-center gap-2 text-xs text-muted">
                         If nothing is there, look within
-                        <input aria-label="Search radius in blocks" class="h-8 w-16 rounded-lg border border-line bg-card px-2 text-center font-mono text-text" inputmode="numeric" oninput={(event) => (radius = event.currentTarget.value = integer(event.currentTarget.value, false))} value={radius} />
+                        <input aria-label="Search radius in blocks" class="h-8 w-16 rounded-md border border-line bg-card px-2 text-center font-mono text-text transition-colors focus:border-violet focus:outline-none" inputmode="numeric" oninput={(event) => (radius = event.currentTarget.value = integer(event.currentTarget.value, false))} value={radius} />
                         blocks
                     </label>
                 </form>
 
                 {#if regionsHere.length > 1}
                     <div class="flex flex-col gap-0.5">
-                        <p class="px-2.5 pb-1 text-xs text-faint">{regionsHere.length} regions held this spot over time</p>
+                        <p class="px-2 pb-1 text-xs text-faint">{regionsHere.length} regions held this spot over time</p>
                         {#each regionsHere as region (region.handle)}
-                            <button aria-pressed={region.handle === selected} class="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-left transition-colors {region.handle === selected ? 'bg-tint-strong text-text' : 'text-muted hover:bg-card hover:text-text'}" onclick={() => (picked = region.handle === selected ? undefined : region.handle)} type="button">
+                            <button aria-pressed={region.handle === selected} class="flex w-full cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-1.5 text-left transition-colors {region.handle === selected ? 'bg-tint-strong text-text' : 'text-muted hover:bg-card hover:text-text'}" onclick={() => (picked = region.handle === selected ? undefined : region.handle)} type="button">
                                 <span aria-hidden="true" class="size-2 flex-none rounded-full" style:background={stats.has(region.handle) ? loadColor(average(region.handle)) : "var(--color-line-strong)"}></span>
                                 <span class="font-mono text-[0.8125rem] text-text tabular-nums">{formatClock(region.from)} - {formatClock(region.to)}</span>
                                 <span class="ml-auto text-xs whitespace-nowrap text-faint tabular-nums">{stats.has(region.handle) ? ms(average(region.handle)) : "no ticks"}</span>
@@ -245,17 +242,17 @@
             {/if}
         </aside>
 
-        <div class="flex min-w-0 flex-col gap-6">
-            <section aria-label="Selected region" class="rounded-2xl border border-line bg-panel/70 p-6">
+        <div class="flex min-w-0 flex-col gap-5">
+            <section aria-label="Selected region" class="rounded-lg border border-line bg-panel p-5">
                 <h3 class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                     {#if target}
-                        <span class="text-xl font-semibold">Blocks <span class="font-mono">[{target.point.x}, {target.point.z}]</span></span>
+                        <span class="text-lg font-semibold tracking-tight">Blocks <span class="font-mono">[{target.point.x}, {target.point.z}]</span></span>
                         <span class="text-[0.8125rem] text-muted"
                             >{worldName(shownWorld)}{#if selectedPlace}
                                 <span class="mx-1.5 text-faint">|</span>region spans <span class="font-mono text-text">[{selectedPlace.minX}, {selectedPlace.minZ}]</span> / <span class="font-mono text-text">[{selectedPlace.maxX}, {selectedPlace.maxZ}]</span><span class="mx-1.5 text-faint">|</span>{selectedPlace.sections.sectionX.length} sections<span class="mx-1.5 text-faint">|</span>held this spot <span class="font-mono text-text">[{segmentLabel(selectedPlace.handle)}]</span>{/if}</span
                         >
                     {:else}
-                        <span class="text-xl font-semibold">Regions</span>
+                        <span class="text-lg font-semibold tracking-tight">Regions</span>
                     {/if}
                 </h3>
                 {#if target && target.sectionX === undefined}
@@ -265,24 +262,24 @@
                 {/if}
 
                 {#if selectedStats}
-                    <dl class="mt-5 flex flex-wrap gap-px overflow-hidden rounded-xl border border-line bg-line">
-                        <div class="flex min-w-36 flex-1 flex-col-reverse gap-1 bg-panel px-4 py-3">
-                            <dt class="text-[0.8125rem] text-muted">TPS</dt>
+                    <dl class="mt-5 flex flex-wrap gap-2">
+                        <div class="flex min-w-36 flex-1 flex-col-reverse gap-1 rounded-md bg-card px-3.5 py-3">
+                            <dt class="text-xs text-muted">TPS</dt>
                             <dd class="text-xl font-semibold tabular-nums {tpsTone(selectedStats.tps)}">{selectedStats.tps.toFixed(1)}</dd>
                         </div>
                         {#each [{ label: "Average tick", micros: selectedStats.average }, { label: "95th percentile", micros: selectedStats.p95 }, { label: "Longest tick", micros: selectedStats.longest }] as { label, micros } (label)}
-                            <div class="flex min-w-36 flex-1 flex-col-reverse gap-1 bg-panel px-4 py-3">
-                                <dt class="text-[0.8125rem] text-muted">{label}</dt>
+                            <div class="flex min-w-36 flex-1 flex-col-reverse gap-1 rounded-md bg-card px-3.5 py-3">
+                                <dt class="text-xs text-muted">{label}</dt>
                                 <dd class="text-xl font-semibold tabular-nums" style:color={loadColor(micros)}>{ms(micros)}</dd>
                             </div>
                         {/each}
-                        <div class="flex min-w-36 flex-1 flex-col-reverse gap-1 bg-panel px-4 py-3">
-                            <dt class="text-[0.8125rem] text-muted">Ticks over {tickMicros / 1000} ms</dt>
+                        <div class="flex min-w-36 flex-1 flex-col-reverse gap-1 rounded-md bg-card px-3.5 py-3">
+                            <dt class="text-xs text-muted">Ticks over {tickMicros / 1000} ms</dt>
                             <dd class="text-xl font-semibold tabular-nums {selectedStats.slow ? 'text-magenta' : 'text-text'}">{selectedStats.slow.toLocaleString()}</dd>
                         </div>
                         {#each metrics as metric (metric.name)}
-                            <div class="flex min-w-36 flex-1 flex-col-reverse gap-1 bg-panel px-4 py-3">
-                                <dt class="text-[0.8125rem] text-muted">Peak {metric.name}</dt>
+                            <div class="flex min-w-36 flex-1 flex-col-reverse gap-1 rounded-md bg-card px-3.5 py-3">
+                                <dt class="text-xs text-muted">Peak {metric.name}</dt>
                                 <dd class="text-xl font-semibold text-violet-light tabular-nums">{selectedStats.peaks[metric.index].toLocaleString()}</dd>
                             </div>
                         {/each}
@@ -295,7 +292,7 @@
     </div>
 
     {#if timelineData.points.length}
-        <section aria-label="Timeline at this position" class="rounded-2xl border border-line bg-panel/70 p-6">
+        <section aria-label="Timeline at this position" class="rounded-lg border border-line bg-panel p-5">
             <p class="mb-2 flex flex-wrap justify-between gap-x-4 text-[0.8125rem] text-muted">
                 <span>{selected === undefined ? "The regions at this spot over time, click a dot to focus one" : "Focused on one region, click its dot again to show them all"}</span>
                 <span class="text-faint">Drag across the charts to pick a time range</span>

@@ -5,6 +5,7 @@
     import type { ParsedReport } from "@/lib/report/report";
     import ClassShareList from "./ClassShareList.svelte";
     import HeapChart from "./HeapChart.svelte";
+    import RangeNote from "../RangeNote.svelte";
 
     interface Props {
         report: ParsedReport;
@@ -80,37 +81,37 @@
     }
 </script>
 
-<div class="flex flex-col gap-8">
-    <h2 class="-mb-4 pl-1 text-2xl font-semibold tracking-tight">Memory & GC</h2>
+<div class="flex flex-col gap-6">
+    <h2 class="text-xl font-semibold tracking-tight text-text">Memory & GC</h2>
 
-    <dl class="flex flex-wrap gap-px overflow-hidden rounded-xl border border-line bg-line">
+    <dl class="flex flex-wrap gap-2">
         {#each stats as stat (stat.label)}
-            <div class="flex min-w-40 flex-1 flex-col-reverse gap-1 bg-panel px-4 py-3.5">
-                <dt class="text-muted">{stat.label}</dt>
-                <dd class="text-xl font-semibold tracking-tight text-violet-light">{stat.value}</dd>
+            <div class="flex min-w-44 flex-1 flex-col-reverse gap-1 rounded-lg border border-line bg-panel px-4 py-3.5">
+                <dt class="text-xs text-muted">{stat.label}</dt>
+                <dd class="text-xl font-semibold tracking-tight text-violet-light tabular-nums">{stat.value}</dd>
             </div>
         {/each}
     </dl>
 
     {#if server?.count}
-        <section aria-label="Heap over time" class="rounded-2xl border border-line bg-panel/70 p-6">
+        <section aria-label="Heap over time" class="rounded-lg border border-line bg-panel p-5">
             <HeapChart durationMicros={report.sections.metadata?.durationMicros ?? 0} {events} {heapMax} onRange={(picked) => (range = picked)} onSelectGc={selectGc} {range} {selectedGc} {server} />
         </section>
     {/if}
 
-    <div class="grid items-start gap-6 lg:grid-cols-2">
+    <div class="grid items-start gap-5 lg:grid-cols-2">
         {#if pools.length}
-            <section aria-label="Memory pools" class="rounded-2xl border border-line bg-panel/70 p-6">
-                <h3 class="mb-4 text-[0.8125rem] text-muted">Peak use of each memory pool</h3>
-                <ul class="flex flex-col gap-4">
+            <section aria-label="Memory pools" class="rounded-lg border border-line bg-panel p-5">
+                <h3 class="mb-4 text-xs font-medium tracking-wider text-faint uppercase">Peak use of each memory pool</h3>
+                <ul class="flex flex-col gap-3.5">
                     {#each pools as pool (pool.name)}
                         <li class="flex flex-col gap-1.5">
-                            <p class="flex flex-wrap justify-between gap-x-4">
-                                <span class="text-text">{pool.name}</span>
-                                <span class="text-muted">{formatBytes(pool.used)} of {formatBytes(pool.committed)}</span>
+                            <p class="flex flex-wrap justify-between gap-x-4 text-[0.8125rem]">
+                                <span class="font-medium text-text">{pool.name}</span>
+                                <span class="text-muted tabular-nums">{formatBytes(pool.used)} of {formatBytes(pool.committed)}</span>
                             </p>
-                            <div class="h-2 overflow-hidden rounded-full bg-line">
-                                <div class="h-full rounded-full bg-violet" style:width={share(pool.used, pool.committed)}></div>
+                            <div class="h-1.5 overflow-hidden rounded-xs bg-card">
+                                <div class="h-full rounded-xs bg-violet" style:width={share(pool.used, pool.committed)}></div>
                             </div>
                         </li>
                     {/each}
@@ -118,24 +119,24 @@
             </section>
         {/if}
 
-        <section aria-label="Garbage collectors" class="rounded-2xl border border-line bg-panel/70 p-6">
+        <section aria-label="Garbage collectors" class="rounded-lg border border-line bg-panel p-5">
             {#if collectors.length}
                 <table class="w-full">
-                    <thead class="text-[0.8125rem] text-muted">
+                    <thead class="text-xs font-medium tracking-wider text-faint uppercase">
                         <tr>
-                            <th class="pb-2 text-left font-normal">Collector</th>
-                            <th class="pb-2 text-right font-normal">Runs</th>
-                            <th class="pb-2 text-right font-normal">Total</th>
-                            <th class="pb-2 text-right font-normal">Longest</th>
+                            <th class="pb-2.5 text-left font-medium">Collector</th>
+                            <th class="pb-2.5 text-right font-medium">Runs</th>
+                            <th class="pb-2.5 text-right font-medium">Total</th>
+                            <th class="pb-2.5 text-right font-medium">Longest</th>
                         </tr>
                     </thead>
-                    <tbody>
+                    <tbody class="tabular-nums">
                         {#each collectors as collector (collector.name)}
                             <tr class="border-t border-line">
-                                <td class="py-2 pr-4">{collector.name}</td>
-                                <td class="py-2 pl-4 text-right">{collector.runs}</td>
-                                <td class="py-2 pl-4 text-right">{ms(collector.total)}</td>
-                                <td class="py-2 pl-4 text-right">{ms(collector.longest)}</td>
+                                <td class="py-2 pr-4 font-medium text-text">{collector.name}</td>
+                                <td class="py-2 pl-4 text-right text-muted">{collector.runs}</td>
+                                <td class="py-2 pl-4 text-right text-muted">{ms(collector.total)}</td>
+                                <td class="py-2 pl-4 text-right text-text">{ms(collector.longest)}</td>
                             </tr>
                         {/each}
                     </tbody>
@@ -146,38 +147,33 @@
         </section>
     </div>
 
-    {#if range}
-        <div class="-mb-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-xl border border-mint/30 bg-mint/5 px-4 py-2.5">
-            <p>GC runs and classes below only count <span class="font-mono text-mint">{formatClock(range.from)} – {formatClock(range.to)}</span> of the profile</p>
-            <button class="cursor-pointer rounded-md border border-mint/30 px-3 py-1 text-[0.8125rem] text-muted transition-colors hover:bg-mint/10 hover:text-text" onclick={() => (range = undefined)} type="button">Whole profile</button>
-        </div>
-    {/if}
+    <RangeNote bind:range text="GC runs and classes below only count" />
 
     {#if events.length}
-        <section aria-label="Garbage collections" class="rounded-2xl border border-line bg-panel/70 p-6">
-            <h3 class="mb-4 flex flex-wrap justify-between gap-x-4 text-[0.8125rem] text-muted">
+        <section aria-label="Garbage collections" class="rounded-lg border border-line bg-panel p-5">
+            <h3 class="mb-4 flex flex-wrap justify-between gap-x-4 text-xs font-medium tracking-wider text-faint uppercase">
                 <span>Every GC run</span>
                 {#if range}
-                    <span class="text-mint">{runs.length} of {events.length} runs in the picked range</span>
+                    <span class="font-normal tracking-normal text-mint normal-case tabular-nums">{runs.length} of {events.length} runs in the picked range</span>
                 {:else}
-                    <span class="text-faint">Click one on the chart to find it here</span>
+                    <span class="font-normal tracking-normal text-faint normal-case">Click one on the chart to find it here</span>
                 {/if}
             </h3>
             {#if runs.length}
                 <div class="max-h-64 overflow-auto">
                     <table class="w-full">
-                        <thead class="sticky top-0 bg-panel text-[0.8125rem] text-muted">
+                        <thead class="sticky top-0 bg-panel text-xs font-medium tracking-wider text-faint uppercase">
                             <tr>
-                                <th class="pb-2 pl-2 text-left font-normal">When</th>
-                                <th class="pb-2 pl-4 text-left font-normal">Collector</th>
-                                <th class="pb-2 pl-4 text-left font-normal">Cause</th>
-                                <th class="pb-2 pl-4 text-right font-normal">Pause</th>
-                                <th class="pr-2 pb-2 pl-4 text-right font-normal">Freed</th>
+                                <th class="pb-2 pl-2 text-left font-medium">When</th>
+                                <th class="pb-2 pl-4 text-left font-medium">Collector</th>
+                                <th class="pb-2 pl-4 text-left font-medium">Cause</th>
+                                <th class="pb-2 pl-4 text-right font-medium">Pause</th>
+                                <th class="pr-2 pb-2 pl-4 text-right font-medium">Freed</th>
                             </tr>
                         </thead>
-                        <tbody>
+                        <tbody class="tabular-nums">
                             {#each runs as { event, index } (index)}
-                                <tr class="border-t border-line {index === selectedGc ? 'bg-tint' : ''}" id="gc-{index}">
+                                <tr class="border-t border-line transition-colors hover:bg-card {index === selectedGc ? 'bg-tint' : ''}" id="gc-{index}">
                                     <td class="py-2 pl-2 font-mono text-[0.8125rem] {index === selectedGc ? 'text-violet-light' : 'text-muted'}">{formatClock(event.startMicros, true)}</td>
                                     <td class="py-2 pl-4">{event.name} <span class="text-faint">{kind(event.action)}</span></td>
                                     <td class="py-2 pl-4 text-muted">{event.cause}</td>
@@ -195,7 +191,7 @@
     {/if}
 
     {#if samples}
-        <div class="grid items-start gap-6 lg:grid-cols-2">
+        <div class="grid items-start gap-5 lg:grid-cols-2">
             <ClassShareList bar="bg-violet" empty={allocations ? "Nothing was sampled allocating" : "Allocation sampling was off for this report"} format={formatBytes} shares={allocations} title="Allocated classes, by bytes" />
             <ClassShareList bar="bg-magenta" empty={locks ? "No thread waited on a lock long enough to get sampled" : "Lock sampling was off for this report"} format={blocked} shares={locks} title="Lock contention, by time blocked" />
         </div>
